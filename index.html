@@ -83,7 +83,7 @@ function balances(upTo,from,opts={}){ // returns {code:{dr,cr}}
  return m}
 const net=(a,b)=>{const t=a.type;const x=b.dr-b.cr;return (t==='A'||t==='X')?x:-x}; // natural-side balance
 // ---- واجهة
-const TABS=[['ana','التحليلات'],['sinv','فاتورة بيع'],['pinv','فاتورة شراء'],['po','أوامر شراء ومستخلصات ودفعات'],['items','المخزون'],['fa','أصول وإهلاك'],['cc','مراكز التكلفة والمشروعات'],['cf','التدفقات النقدية'],['eq','حقوق الملكية'],['notes','الإيضاحات'],['rep','تقارير الإدارة'],['dash','لوحة التحكم'],['coa','دليل الحسابات'],['je','قيود اليومية'],['gl','الأستاذ'],['tb','ميزان المراجعة'],['is','قائمة الدخل'],['bs','المركز المالي'],['tax','الضرائب والنسب'],['set','الإعدادات']];
+const TABS=[['ana','التحليلات'],['sinv','فاتورة بيع'],['pinv','فاتورة شراء'],['po','أوامر شراء ومستخلصات ودفعات'],['items','المخزون'],['fa','أصول وإهلاك'],['cc','مراكز التكلفة والمشروعات'],['poc','عقود المقاولات والإيراد بنسبة الإنجاز'],['op','الأرصدة الافتتاحية'],['cf','التدفقات النقدية'],['eq','حقوق الملكية'],['notes','الإيضاحات'],['rep','تقارير الإدارة'],['dash','لوحة التحكم'],['coa','دليل الحسابات'],['je','قيود اليومية'],['gl','الأستاذ'],['tb','ميزان المراجعة'],['is','قائمة الدخل'],['bs','المركز المالي'],['tax','الضرائب والنسب'],['set','الإعدادات']];
 let cur='dash';
 function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}
 function go(t){cur=t;nav();render()}
@@ -192,8 +192,8 @@ function ttlRefresh(){}
 function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='mahmoud-shahin-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
 function importJ(i){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.acc||!x.je)throw 0;if(confirm('استبدال البيانات الحالية؟')){D=x;ensure();save();go('dash')}}catch(e){alert('ملف غير صالح')}};r.readAsText(i.files[0])}
 // ================= المرحلة 2 =================
-function ensure(){['it','pty','inv','pay','po','cert','fa','cc'].forEach(k=>{if(!D[k])D[k]=[]});if(!D.drv)D.drv={};if(!D.no)D.no={inv:1,po:1,cert:1,pay:1,fa:1,it:1};if(!D.tax)D.tax=taxDefaults();if(D.tax.stamp===undefined)D.tax.stamp='';
- [['1214','سلف عاملين','A','adv'],['2108','مخصصات','L','liab'],['2110','محتجزات ضمان أعمال للمقاولين','L','liab'],['5301','مصروفات موقع / مشروع','X','act'],['5302','عمالة يومية','X','act'],['5303','إيجار معدات','X','act'],['5304','وقود وزيوت','X','act']].forEach(a=>{if(!D.acc.some(x=>x.code===a[0]))D.acc.push({code:a[0],name:a[1],type:a[2],grp:false,an:a[3]})})}
+function ensure(){['it','pty','inv','pay','po','cert','fa','cc'].forEach(k=>{if(!D[k])D[k]=[]});if(!D.drv)D.drv={};if(!D.proj)D.proj={};if(!D.no)D.no={inv:1,po:1,cert:1,pay:1,fa:1,it:1};if(!D.tax)D.tax=taxDefaults();if(D.tax.stamp===undefined)D.tax.stamp='';
+ [['1214','سلف عاملين','A','adv'],['2108','مخصصات','L','liab'],['2110','محتجزات ضمان أعمال للمقاولين','L','liab'],['5301','مصروفات موقع / مشروع','X','act'],['5302','عمالة يومية','X','act'],['5303','إيجار معدات','X','act'],['5304','وقود وزيوت','X','act'],['1215','محتجزات لدى العملاء (ضمان أعمال)','A','cus'],['2111','إيراد مقدم - فواتير زائدة عن الإنجاز','L','liab']].forEach(a=>{if(!D.acc.some(x=>x.code===a[0]))D.acc.push({code:a[0],name:a[1],type:a[2],grp:false,an:a[3]})})}
 ensure();
 const _save=save;
 const DEPT=['مدني','ميكانيكا','كهرباء','إداري'];
@@ -234,7 +234,7 @@ function inv(t){const L=t==='S'?lnS:lnP;const cu=t==='S'?'cus':'sup';
  const rows=L.map((l,i)=>`<tr><td><select onchange="ln${t}[${i}].item=this.value;if(this.value&&!ln${t}[${i}].price){ln${t}[${i}].price=avgAt(this.value,'9999')||'';keepH('${t}');render()}">${optList(itemOpt,l.item,'بدون صنف')}</select></td><td><input size="14" value="${esc(l.desc||'')}" onchange="ln${t}[${i}].desc=this.value"></td><td><input type="number" style="width:70px" value="${l.qty||''}" onchange="ln${t}[${i}].qty=this.value;invSum('${t}')"></td><td><input type="number" style="width:90px" value="${l.price||''}" onchange="ln${t}[${i}].price=this.value;invSum('${t}')"></td><td><select onchange="ln${t}[${i}].vat=this.value;invSum('${t}')"><option value="${D.tax.vat}" ${l.vat==D.tax.vat||l.vat===undefined?'selected':''}>${D.tax.vat}%</option><option value="${D.tax.vatMach}" ${l.vat==D.tax.vatMach?'selected':''}>${D.tax.vatMach}%</option><option value="0" ${l.vat==='0'?'selected':''}>معفى 0%</option></select></td>${t==='P'?`<td><select onchange="ln${t}[${i}].acc=this.value">${optList(accOpt,l.acc||'','حساب (لغير المخزني)')}</select></td>`:''}<td><button class="a d" onclick="keepH('${t}');ln${t}.splice(${i},1);if(!ln${t}.length)ln${t}.push({});render()">x</button></td></tr>`).join('');
  const hist=D.inv.filter(d=>d.type===t).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(d=>`<tr><td>${d.no}</td><td>${d.date}</td><td>${esc(d.party)}</td><td>${esc(d.ref||'')}</td><td class="n">${f(d.net)}</td><td class="n">${f(d.vat)}</td><td class="n">${f(d.whtAmt)}</td><td class="n">${f(d.total)}</td><td><button class="a d" onclick="delDoc(${d.no})">حذف</button></td></tr>`).join('');
  const refOpt=t==='P'?[...D.po.map(p=>['PO-'+p.no,'أمر شراء '+p.no+' - '+p.party]),...D.cert.map(c=>['CT-'+c.no,'مستخلص '+c.no+' - '+c.party])]:[];
- return ttl()+`<div class="card"><h2>${t==='S'?'فاتورة بيع':'فاتورة شراء / فاتورة مورد أو مقاول'}</h2><div class="row"><label>التاريخ<input id="dd${t}" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>${t==='S'?'العميل':'المورد / المقاول'}<input id="dp${t}" list="pl" size="18"></label>${t==='P'?`<label>النوع<select id="dk${t}"><option value="sup">مورد</option><option value="con">مقاول</option></select></label><label>مرتبط بـ (اختياري)<select id="dr${t}">${optList(refOpt,'','بدون')}</select></label>`:''}<label>خصم تحت حساب الضريبة<select id="dw${t}" onchange="invSum('${t}')"><option value="0">لا</option><option value="${D.tax.whtSupply}">${D.tax.whtSupply}% توريد/مقاولات</option><option value="${D.tax.whtService}">${D.tax.whtService}% خدمات</option><option value="${D.tax.whtCommission}">${D.tax.whtCommission}% عمولة</option></select></label><label>رقم فاتورة المورد<input id="dn${t}" size="10"></label></div>
+ return ttl()+`<div class="card"><h2>${t==='S'?'فاتورة بيع':'فاتورة شراء / فاتورة مورد أو مقاول'}</h2><div class="row"><label>التاريخ<input id="dd${t}" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>${t==='S'?'العميل':'المورد / المقاول'}<input id="dp${t}" list="pl" size="18"></label>${t==='P'?`<label>النوع<select id="dk${t}"><option value="sup">مورد</option><option value="con">مقاول</option></select></label><label>مرتبط بـ (اختياري)<select id="dr${t}">${optList(refOpt,'','بدون')}</select></label>`:''}<label>خصم تحت حساب الضريبة<select id="dw${t}" onchange="invSum('${t}')"><option value="0">لا</option><option value="${D.tax.whtSupply}">${D.tax.whtSupply}% توريد/مقاولات</option><option value="${D.tax.whtService}">${D.tax.whtService}% خدمات</option><option value="${D.tax.whtCommission}">${D.tax.whtCommission}% عمولة</option></select></label><label>رقم فاتورة المورد<input id="dn${t}" size="10"></label><label>المشروع / المركز<select id="dj${t}">${optList(D.cc,'','بدون')}</select></label></div>
  <datalist id="pl">${parties().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
  <div class="scroll"><table><tr><th>الصنف</th><th>البيان</th><th>الكمية</th><th>السعر</th><th>ضريبة</th>${t==='P'?'<th>الحساب</th>':''}<th></th></tr>${rows}</table></div>
  <div class="row" style="margin-top:6px"><button class="a s" onclick="keepH('${t}');ln${t}.push({});render()">+ سطر</button><button class="a" onclick="saveDoc('${t}')">حفظ وترحيل قيد تلقائي</button></div><div id="isum${t}" class="kpi"></div>
@@ -242,8 +242,8 @@ function inv(t){const L=t==='S'?lnS:lnP;const cu=t==='S'?'cus':'sup';
  <div class="card scroll"><h2>سجل الفواتير</h2><table><tr><th>رقم</th><th>التاريخ</th><th>الطرف</th><th>مرتبط</th><th>الصافي</th><th>ضريبة</th><th>خصم</th><th>الإجمالي</th><th></th></tr>${hist||'<tr><td colspan="9">لا توجد فواتير</td></tr>'}</table></div>`}
 function invRefresh(t){}
 const HD={S:{},P:{}};
-function keepH(t){HD[t]={d:$('#dd'+t).value,p:$('#dp'+t).value,k:($('#dk'+t)||{}).value,r:($('#dr'+t)||{}).value,w:$('#dw'+t).value,n:$('#dn'+t).value}}
-function restoreH(t){const h=HD[t];if(!h||h.d===undefined)return;$('#dd'+t).value=h.d;$('#dp'+t).value=h.p;if($('#dk'+t))$('#dk'+t).value=h.k;if($('#dr'+t))$('#dr'+t).value=h.r;$('#dw'+t).value=h.w;$('#dn'+t).value=h.n}
+function keepH(t){HD[t]={d:$('#dd'+t).value,p:$('#dp'+t).value,k:($('#dk'+t)||{}).value,r:($('#dr'+t)||{}).value,w:$('#dw'+t).value,n:$('#dn'+t).value,j:($('#dj'+t)||{}).value}}
+function restoreH(t){const h=HD[t];if(!h||h.d===undefined)return;$('#dd'+t).value=h.d;$('#dp'+t).value=h.p;if($('#dk'+t))$('#dk'+t).value=h.k;if($('#dr'+t))$('#dr'+t).value=h.r;$('#dw'+t).value=h.w;$('#dn'+t).value=h.n;if($('#dj'+t))$('#dj'+t).value=h.j||''}
 function after_inv(){}
 function after_sinv(){restoreH('S');invSum('S')}function after_pinv(){restoreH('P');invSum('P')}
 function invCalc(t){const L=(t==='S'?lnS:lnP).filter(l=>(+l.qty||0)&&(+l.price||0));let net=0,vat=0;L.forEach(l=>{const n=(+l.qty)*(+l.price);net+=n;vat+=n*(l.vat===undefined||l.vat===''?D.tax.vat:+l.vat)/100});const w=+($('#dw'+t)||{value:0}).value||0;const wht=net*w/100;return{L,net:r2(net),vat:r2(vat),wht:r2(wht),total:r2(net+vat),pay:r2(net+vat-wht)}}
@@ -252,13 +252,13 @@ function saveDoc(t){const c=invCalc(t);const party=($('#dp'+t).value||'').trim()
  const kind=t==='S'?'cus':$('#dk'+t).value;
  const lines=c.L.map(l=>({item:l.item||'',desc:l.desc||'',qty:+l.qty,price:+l.price,vat:l.vat===undefined||l.vat===''?D.tax.vat:+l.vat,acc:l.item?'1205':(l.acc||'')}));
  if(t==='P'&&lines.some(l=>!l.acc))return alert('السطر غير المخزني لازم له حساب');
- const no=D.no.inv++;const d={no,type:t,date,party,kind,ref:t==='P'?$('#dr'+t).value:'',vno:$('#dn'+t).value,wht:+$('#dw'+t).value||0,lines,net:c.net,vat:c.vat,total:c.total,whtAmt:c.wht,pay:c.pay};
+ const proj=($('#dj'+t)||{}).value||'';const no=D.no.inv++;const d={no,type:t,proj,date,party,kind,ref:t==='P'?$('#dr'+t).value:'',vno:$('#dn'+t).value,wht:+$('#dw'+t).value||0,lines,net:c.net,vat:c.vat,total:c.total,whtAmt:c.wht,pay:c.pay};
  addParty(party,kind);
  const src='inv:'+no;const J=[];
- if(t==='P'){const by={};lines.forEach(l=>{by[l.acc]=(by[l.acc]||0)+l.qty*l.price});Object.entries(by).forEach(([a,v])=>J.push(J2(a,r2(v),0,party)));J.push(J2('1220',c.vat,0));J.push(J2(kind==='con'?'2102':'2101',0,c.pay,party));J.push(J2('2202',0,c.wht));
+ if(t==='P'){const by={};lines.forEach(l=>{by[l.acc]=(by[l.acc]||0)+l.qty*l.price});Object.entries(by).forEach(([a,v])=>J.push(J2(a,r2(v),0,party,(a==='1205'?'':proj))));J.push(J2('1220',c.vat,0));J.push(J2(kind==='con'?'2102':'2101',0,c.pay,party));J.push(J2('2202',0,c.wht));
   D.inv.push(d);postJ(src,date,'فاتورة شراء '+no+' - '+party,J)}
  else{const ra=D.co.act==='con'?'4102':'4101';D.inv.push(d);const st=stock(date);let cogs=0;lines.forEach(l=>{if(l.item&&st[l.item]){cogs+=l.qty*st[l.item].avg}});
-  J.push(J2('1203',c.pay,0,party));J.push(J2('1221',c.wht,0));J.push(J2(ra,0,c.net,party));J.push(J2('2201',0,c.vat));if(cogs){J.push(J2('5105',r2(cogs),0));J.push(J2('1205',0,r2(cogs)))}
+  const pj=D.proj[proj]||{};const ret=t==='S'&&pj.ret?r2(c.pay*pj.ret/100):0;d.ret=ret;J.push(J2('1203',r2(c.pay-ret),0,party));if(ret)J.push(J2('1215',ret,0,party));J.push(J2('1221',c.wht,0));J.push(J2(ra,0,c.net,party,proj));J.push(J2('2201',0,c.vat));if(cogs){J.push(J2('5105',r2(cogs),0,'',proj));J.push(J2('1205',0,r2(cogs)))}
   postJ(src,date,'فاتورة بيع '+no+' - '+party,J)}
  if(t==='S')lnS=[{}];else lnP=[{}];save();render()}
 function delDoc(no){if(!confirm('حذف الفاتورة وقيدها؟'))return;D.inv=D.inv.filter(d=>d.no!==no);delSrc('inv:'+no);save();render()}
@@ -423,6 +423,47 @@ function doInstall(){if(_ip){_ip.prompt()}else alert('من Chrome أو Edge: ق�
 
 startLock();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ===== v4: opening balances + contracting POC ===== */
+let opL=null,opD='';
+function invOpen(){return r2(D.it.reduce((s,i)=>s+(+i.open||0)*(+i.ocost||0),0))}
+function opInit(){if(opL)return;const ex=D.je.find(j=>j.src==='open');opD=ex?ex.date:(D.co.fy||new Date().getFullYear())+'-01-01';opL=ex?ex.lines.filter(l=>!(l.acc==='1205'&&l.auto)).map(l=>({acc:l.acc,party:l.party,cc:l.cc,dr:l.dr||'',cr:l.cr||''})):[{},{}]}
+function op(){opInit();const opt=leaf().sort((a,b)=>a.code.localeCompare(b.code)).map(a=>`<option value="${a.code}">${a.code} - ${esc(a.name)}</option>`).join('');
+ const iv=invOpen();
+ const rows=opL.map((l,i)=>`<tr><td><select onchange="opL[${i}].acc=this.value"><option value="">اختر حساب</option>${opt.replace(`value="${l.acc}"`,`value="${l.acc}" selected`)}</select></td><td><input size="14" list="pl" value="${esc(l.party||'')}" onchange="opL[${i}].party=this.value"></td><td><input size="10" list="ccl" value="${esc(l.cc||'')}" onchange="opL[${i}].cc=this.value"></td><td><input size="10" type="number" step="0.01" value="${l.dr||''}" onchange="opL[${i}].dr=this.value;if(+this.value)opL[${i}].cr='';opSum()"></td><td><input size="10" type="number" step="0.01" value="${l.cr||''}" onchange="opL[${i}].cr=this.value;if(+this.value)opL[${i}].dr='';opSum()"></td><td><button class="a d" onclick="opL.splice(${i},1);render()">x</button></td></tr>`).join('');
+ const ex=D.je.find(j=>j.src==='open');
+ return ttl()+`<div class="card"><h2>الأرصدة الافتتاحية (أول المدة)</h2><div class="note">قيد واحد بتاريخ أول السنة فيه كل الأرصدة: الخزينة والبنك والأصول والموردين والعملاء والمقاولين والعهد والسلف ورأس المال. اكتب الطرف (اسم المورد/العميل/المقاول/الموظف) عشان يظهر في التحليلات. رصيد المخزون بيتحسب تلقائي من الأصناف (كمية × تكلفة أول المدة) ويترحل مدين على حساب 1205، ومتحطش بإيدك.</div>
+ <div class="row"><label>تاريخ الافتتاح<input type="date" id="opd" value="${opD}" onchange="opD=this.value"></label>${ex?`<span class="ok">فيه قيد افتتاحي محفوظ رقم ${ex.no}، الحفظ هيستبدله</span>`:''}</div>
+ <datalist id="pl">${parties().map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="ccl">${D.cc.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+ <div class="scroll"><table><tr><th>الحساب</th><th>الطرف</th><th>مركز / مشروع</th><th>مدين</th><th>دائن</th><th></th></tr>
+ <tr><td>1205 - مخزون (تلقائي من الأصناف)</td><td></td><td></td><td class="n">${f(iv)}</td><td></td><td></td></tr>${rows}
+ <tr class="tot"><td colspan="3">الإجمالي</td><td class="n" id="osd">0.00</td><td class="n" id="osc">0.00</td><td id="osdiff"></td></tr></table></div>
+ <div class="row" style="margin-top:8px"><button class="a s" onclick="opL.push({});render()">+ سطر</button><button class="a s" onclick="opPlug()">رحّل الفرق لرأس المال (3101)</button><button class="a" onclick="opSave()">حفظ القيد الافتتاحي</button></div></div>`}
+function opTot(){let d=invOpen(),c=0;opL.forEach(l=>{d+=+l.dr||0;c+=+l.cr||0});return{d:r2(d),c:r2(c)}}
+function after_op(){opSum()}
+function opSum(){const t=opTot();if(!$('#osd'))return;$('#osd').textContent=f(t.d);$('#osc').textContent=f(t.c);const df=r2(t.d-t.c);$('#osdiff').innerHTML=df===0&&t.d>0?'<span class="ok">متوازن</span>':'<span class="bad">فرق '+f(df)+'</span>'}
+function opPlug(){const t=opTot();const df=r2(t.d-t.c);if(!df)return;opL.push(df>0?{acc:'3101',cr:df}:{acc:'3101',dr:-df});render()}
+function opSave(){const L=opL.filter(l=>l.acc&&(+l.dr||+l.cr));const t=opTot();if(!opD)return alert('التاريخ مطلوب');if(!L.length&&!invOpen())return alert('مفيش أرصدة');if(r2(t.d-t.c)!==0)return alert('القيد غير متوازن، الفرق '+f(t.d-t.c));
+ const lines=[];const iv=invOpen();if(iv)lines.push({acc:'1205',dr:iv,cr:0,party:'',cc:'',auto:true});L.forEach(l=>lines.push({acc:l.acc,dr:+l.dr||0,cr:+l.cr||0,party:(l.party||'').trim(),cc:(l.cc||'').trim()}));
+ const old=D.je.find(j=>j.src==='open');const no=old?old.no:D.seq++;D.je=D.je.filter(j=>j.src!=='open');D.je.push({no,date:opD,kind:'opening',src:'open',desc:'قيد افتتاحي - أرصدة أول المدة',lines});save();opL=null;alert('تم حفظ القيد الافتتاحي رقم '+no);render()}
+/* inventory opening note */
+/* POC */
+function pocCalc(n){const p=D.proj[n]||{};const val=+p.val||0,est=+p.est||0;let cost=0,billed=0,adj=0;
+ D.je.forEach(j=>j.lines.forEach(l=>{if(l.cc!==n)return;const a=D.acc.find(x=>x.code===l.acc);if(!a)return;if(a.type==='X'&&a.an==='act')cost+=(+l.dr||0)-(+l.cr||0);if(a.type==='R'){const v=(+l.cr||0)-(+l.dr||0);if(j.src&&j.src.indexOf('poc:')===0)adj+=v;else billed+=v}}));
+ const pct=est>0?Math.min(cost/est,1):0;const earned=r2(val*pct);const target=earned;const need=r2(target-(billed+adj));
+ const loss=est>val&&val>0?r2(est-val):0;return{val,est,cost:r2(cost),billed:r2(billed),adj:r2(adj),pct,earned,need,loss,ret:+p.ret||0}}
+function poc(){const names=D.cc;const rows=names.map(n=>{const p=D.proj[n]||{};const c=pocCalc(n);return `<tr><td>${esc(n)}</td><td><input type="number" style="width:100px" value="${p.val||''}" onchange="setPj('${esc(n)}','val',this.value)"></td><td><input type="number" style="width:100px" value="${p.est||''}" onchange="setPj('${esc(n)}','est',this.value)"></td><td><input type="number" style="width:55px" value="${p.ret||''}" onchange="setPj('${esc(n)}','ret',this.value)"></td><td class="n">${f(c.cost)}</td><td class="n">${f(c.pct*100,1)}%</td><td class="n">${f(c.earned)}</td><td class="n">${f(c.billed+c.adj)}</td><td class="n ${c.need<0?'bad':''}">${f(c.need)}</td><td><button class="a s" onclick="pocPost('${esc(n)}')">ترحيل</button></td></tr>`}).join('');
+ const tot=names.reduce((s,n)=>{const c=pocCalc(n);return{val:s.val+c.val,earned:s.earned+c.earned,cost:s.cost+c.cost}},{val:0,earned:0,cost:0});
+ return ttl()+`<div class="card"><h2>عقود المقاولات والإيراد بنسبة الإنجاز</h2><div class="note">كل مشروع بتحدد له: قيمة العقد، التكلفة التقديرية الإجمالية، ونسبة المحتجز عند العميل. نسبة الإنجاز = التكلفة الفعلية (حسابات مصروفات النشاط على المشروع) ÷ التكلفة التقديرية. الإيراد المستحق = قيمة العقد × النسبة. الفرق بينه وبين اللي اتفوتر بيترحل قيد تسوية: لو الإنجاز أكبر من الفوترة بيروح لحساب أعمال تحت التنفيذ 1207 (غير مفوتر)، ولو أقل بيروح لحساب إيراد مقدم 2111. اختار المشروع في فاتورة البيع عشان الإيراد والمحتجز يتنسبوا له. إضافة مشروع جديد من تبويب مراكز التكلفة (نوعه مشروع).</div></div>
+ <div class="card scroll"><table><tr><th>المشروع</th><th>قيمة العقد</th><th>التكلفة التقديرية</th><th>محتجز %</th><th>تكلفة فعلية</th><th>الإنجاز</th><th>إيراد مستحق</th><th>إيراد مسجل</th><th>تسوية مطلوبة</th><th></th></tr>${rows||'<tr><td colspan="10">أضف مشروعات من تبويب مراكز التكلفة</td></tr>'}<tr class="tot"><td>الإجمالي</td><td class="n">${f(tot.val)}</td><td></td><td></td><td class="n">${f(tot.cost)}</td><td></td><td class="n">${f(tot.earned)}</td><td colspan="3"></td></tr></table></div>
+ <div class="card"><div class="row"><label>تاريخ قيد التسوية<input type="date" id="pocd" value="${new Date().toISOString().slice(0,10)}"></label><button class="a" onclick="pocAll()">ترحيل التسوية لكل المشروعات</button></div><div class="note">لو التكلفة التقديرية أكبر من قيمة العقد (مشروع خسران)، تظهر الخسارة المتوقعة في المشروع، وبتحتاج مخصص خسائر عقود يدوي من قيود اليومية (حساب 2108).</div></div>
+ ${names.some(n=>pocCalc(n).loss)?`<div class="card bad">مشروعات خسارتها متوقعة: ${names.filter(n=>pocCalc(n).loss).map(n=>esc(n)+' ('+f(pocCalc(n).loss)+')').join('، ')}</div>`:''}`}
+function setPj(n,k,v){D.proj[n]=D.proj[n]||{};D.proj[n][k]=+v||0;save();render()}
+function pocPost(n,quiet){const c=pocCalc(n);if(!c.est||!c.val){if(!quiet)alert('حدد قيمة العقد والتكلفة التقديرية');return 0}if(!c.need){if(!quiet)alert('لا توجد تسوية مطلوبة');return 0}
+ const date=($('#pocd')||{}).value||new Date().toISOString().slice(0,10);const a=Math.abs(c.need);
+ const L=c.need>0?[J2('1207',a,0,'',n),J2('4102',0,a,'',n)]:[J2('4102',a,0,'',n),J2('2111',0,a,'',n)];
+ postJ('poc:'+n+':'+date,date,'تسوية إيراد بنسبة الإنجاز - '+n+' ('+f(c.pct*100,1)+'%)',L);save();if(!quiet)render();return 1}
+function pocAll(){let k=0;D.cc.forEach(n=>{k+=pocCalc(n).need?pocPost(n,true):0});alert('تم ترحيل '+k+' قيد');render()}
 </script>
 </body>
 </html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محمود شاهين - برنامج الدورة المحاسبية</title>
+<style>
+:root{--b:#1d4e89;--bg:#f4f6f9;--g:#2e7d32;--r:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:#222;font-size:15px}
+header{background:var(--b);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+header h1{font-size:18px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:5}
+nav button{border:1px solid #cfd8e3;background:#fff;padding:7px 11px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:var(--b);color:#fff;border-color:var(--b)}
+main{padding:12px;max-width:1100px;margin:auto}
+.card{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+h2{margin:0 0 8px;font-size:17px;color:var(--b)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid #dde3ea;padding:5px 7px;text-align:right}
+th{background:#eaf0f7}
+td.n,th.n{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:bold;background:#f3f7fb}
+tr.sec td{background:#eef3f8;font-weight:bold}
+input,select,button.a{font:inherit;padding:6px;border:1px solid #bbb;border-radius:5px}
+button.a{background:var(--b);color:#fff;border:0;cursor:pointer;padding:7px 12px}
+button.d{background:var(--r)}
+button.s{background:#607d8b}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px}
+.row label{display:flex;flex-direction:column;font-size:12px;color:#555;gap:2px}
+.ok{color:var(--g);font-weight:bold}.bad{color:var(--r);font-weight:bold}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kpi div{background:#eef3f8;border-radius:8px;padding:10px}
+.kpi b{display:block;font-size:18px;direction:ltr;text-align:right}
+.note{font-size:12px;color:#666}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;background:#e3f2fd;border-radius:10px;padding:1px 8px;font-size:12px}
+@media print{nav,header button,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><h1>محمود شاهين <small style="font-weight:normal">| برنامج الدورة المحاسبية</small></h1>
+<div class="noprint"><button class="a s" onclick="exportJ()">نسخة احتياطية</button> <button class="a s" onclick="document.getElementById('imp').click()">استرجاع</button> <input id="imp" type="file" accept=".json" hidden onchange="importJ(this)"></div></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+const KEY='mahmoud_shahin_acc_v1';
+const TYPES={A:'أصول',L:'التزامات',E:'حقوق ملكية',R:'إيرادات',X:'مصروفات وتكاليف'};
+const ACT={fin:'محاسبة مالية',con:'مقاولات',man:'تصنيع'};
+// دليل الحسابات المبدئي (قابل للتعديل)
+const AN={sup:'الموردون',con:'المقاولون',cus:'العملاء',cust:'العهد',adv:'السلف',liab:'الالتزامات والمستحقات',ga:'المصروفات الإدارية والعمومية',act:'مصروفات النشاط'};
+const AN0={'2101':'sup','1212':'sup','2102':'con','1203':'cus','1204':'cus','1206':'cus','2104':'cus','1210':'cust','1214':'adv','2103':'liab','2105':'liab','2106':'liab','2108':'liab','2109':'liab','2110':'liab','2107':'liab','2201':'liab','2202':'liab','2203':'liab','2204':'liab','2205':'liab','2206':'liab','5201':'ga','5202':'ga','5203':'ga','5204':'ga','5205':'ga','5206':'ga','5207':'ga','5208':'ga','5209':'ga','5210':'ga','5101':'act','5102':'act','5103':'act','5104':'act','5105':'act','5301':'act','5302':'act','5303':'act','5304':'act','5211':'ga','5212':'ga','5213':'ga','5214':'ga'};
+const COA0=[
+['1','الأصول','A',1],['11','أصول ثابتة','A',1],['1101','أراضي','A'],['1102','مباني وإنشاءات','A'],['1103','آلات ومعدات','A'],['1104','سيارات ووسائل نقل','A'],['1105','أثاث وتجهيزات','A'],['1106','حاسبات آلية وبرامج','A'],['1109','مجمع إهلاك الأصول الثابتة','A'],
+['12','أصول متداولة','A',1],['1201','الخزينة','A'],['1202','البنك','A'],['1203','العملاء','A'],['1204','أوراق قبض','A'],['1205','مخزون بضاعة / خامات','A'],['1206','مستخلصات مقاولات تحت التحصيل','A'],['1207','أعمال تحت التنفيذ','A'],['1208','إنتاج تحت التشغيل','A'],['1209','إنتاج تام','A'],
+['1210','عهد عاملين','A'],['1214','سلف عاملين','A'],['1211','مصروفات مدفوعة مقدماً','A'],['1212','دفعات مقدمة للموردين والمقاولين','A'],['1213','أرصدة مدينة أخرى','A'],
+['1220','ضريبة القيمة المضافة - مدخلات','A'],['1221','خصم وتحصيل تحت حساب الضريبة (مدين)','A'],['1222','مصلحة الضرائب - دفعات مقدمة','A'],
+['2','الالتزامات','L',1],['2101','الموردون','L'],['2108','مخصصات','L'],['2109','أرصدة دائنة - التزامات أخرى (ضمانات / محتجزات)','L'],['2110','محتجزات ضمان أعمال للمقاولين','L'],['2102','المقاولون من الباطن','L'],['2103','أوراق دفع','L'],['2104','دفعات مقدمة من العملاء','L'],['2105','أرصدة دائنة أخرى','L'],['2106','مصروفات مستحقة','L'],['2107','قروض','L'],
+['2201','ضريبة القيمة المضافة - مخرجات','L'],['2202','خصم وتحصيل تحت حساب الضريبة (دائن)','L'],['2203','ضريبة كسب العمل مستحقة','L'],['2204','تأمينات اجتماعية مستحقة','L'],['2205','ضريبة الدمغة مستحقة','L'],['2206','ضريبة أرباح تجارية وصناعية مستحقة','L'],
+['3','حقوق الملكية','E',1],['3101','رأس المال','E'],['3102','احتياطي قانوني','E'],['3103','أرباح (خسائر) مرحلة','E'],['3104','جاري الشركاء / المسحوبات','E'],
+['4','الإيرادات','R',1],['4101','إيرادات النشاط / المبيعات','R'],['4102','إيرادات مستخلصات','R'],['4103','إيرادات أخرى','R'],
+['5','التكاليف والمصروفات','X',1],['5101','خامات مباشرة','X'],['5102','أجور مباشرة','X'],['5103','مقاولو باطن','X'],['5104','تكاليف صناعية غير مباشرة','X'],['5105','تكلفة البضاعة المباعة','X'],
+['5201','مرتبات وأجور إدارية','X'],['5202','تأمينات - حصة صاحب العمل','X'],['5203','إيجارات','X'],['5204','كهرباء ومياه واتصالات','X'],['5205','مصروفات إدارية وعمومية','X'],['5206','مصروفات بيع وتسويق','X'],['5207','أتعاب مهنية','X'],['5208','مصروف الإهلاك','X'],['5209','مصروفات بنكية وفوائد','X'],['5210','ضريبة دمغة','X'],['5211','مصروفات صيانة','X'],['5212','انتقالات وسفر','X'],['5213','ضيافة ونثرية','X'],['5214','مصروفات تأمين','X'],['5301','مصروفات موقع / مشروع','X'],['5302','عمالة يومية','X'],['5303','إيجار معدات','X'],['5304','وقود وزيوت','X']
+];
+let D=load();
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}
+ return seed()}
+function seed(){return{v:1,co:{name:'',act:'fin',fy:new Date().getFullYear()},
+ acc:COA0.map(a=>({code:a[0],name:a[1],type:a[2],grp:!!a[3],an:AN0[a[0]]||''})),cc:[],je:[],seq:1,
+ fa:[],tax:taxDefaults()}}
+function taxDefaults(){return{vat:14,vatMach:5,whtSupply:1,whtService:3,whtCommission:5,whtProf:5,whtMin:300,whtMinProf:100,
+ siEmp:11,siEr:18.75,siMin:2700,siMax:16700,personal:20000,corp:22.5,stamp:''}}
+function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+const $=s=>document.querySelector(s);
+const f=(n,d=2)=>{n=+n||0;const s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});return n<0?'('+s+')':s};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const accN=c=>{const a=D.acc.find(x=>x.code===c);return a?a.code+' - '+a.name:c};
+const leaf=()=>D.acc.filter(a=>!a.grp);
+// ---- حسابات
+function balances(upTo,from,opts={}){ // returns {code:{dr,cr}}
+ const m={};D.acc.forEach(a=>m[a.code]={dr:0,cr:0});
+ D.je.forEach(j=>{if(upTo&&j.date>upTo)return;if(from&&j.date<from)return;if(opts.noClosing&&j.kind==='closing')return;
+  j.lines.forEach(l=>{if(!m[l.acc])m[l.acc]={dr:0,cr:0};m[l.acc].dr+=+l.dr||0;m[l.acc].cr+=+l.cr||0})});
+ return m}
+const net=(a,b)=>{const t=a.type;const x=b.dr-b.cr;return (t==='A'||t==='X')?x:-x}; // natural-side balance
+// ---- واجهة
+const TABS=[['ana','التحليلات'],['dash','لوحة التحكم'],['coa','دليل الحسابات'],['je','قيود اليومية'],['gl','الأستاذ'],['tb','ميزان المراجعة'],['is','قائمة الدخل'],['bs','المركز المالي'],['tax','الضرائب والنسب'],['set','الإعدادات']];
+let cur='dash';
+function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}
+function go(t){cur=t;nav();render()}
+function render(){const r={dash,ana,coa,je,gl,tb,is,bs,tax,set}[cur];$('#app').innerHTML=r();if(window['after_'+cur])window['after_'+cur]()}
+function ttl(){return `<div class="card" style="text-align:center"><b>${esc(D.co.name||'اسم المنشأة (من الإعدادات)')}</b><div class="note">${ACT[D.co.act]}</div></div>`}
+function bars(items,color){const mx=Math.max(1,...items.map(i=>Math.abs(i[1])));return `<svg style="direction:ltr" viewBox="0 0 400 ${items.length*28+6}" width="100%">`+items.map((i,k)=>`<text x="395" y="${k*28+18}" text-anchor="end" font-size="11">${esc(i[0])}</text><rect x="120" y="${k*28+6}" width="${Math.abs(i[1])/mx*170}" height="16" fill="${color||'#1d4e89'}"/><text x="${125+Math.abs(i[1])/mx*170}" y="${k*28+19}" font-size="10">${f(i[1],0)}</text>`).join('')+'</svg>'}
+// ---- لوحة
+function dash(){const b=balances();let rev=0,exp=0,cash=0,ar=0,ap=0;
+ D.acc.forEach(a=>{if(a.grp)return;const v=net(a,b[a.code]);if(a.type==='R')rev+=v;if(a.type==='X')exp+=v});
+ cash=net(D.acc.find(a=>a.code==='1201'),b['1201'])+net(D.acc.find(a=>a.code==='1202'),b['1202']);
+ ar=net(D.acc.find(a=>a.code==='1203'),b['1203']);ap=net(D.acc.find(a=>a.code==='2101'),b['2101'])+net(D.acc.find(a=>a.code==='2102'),b['2102']);
+ const top=D.acc.filter(a=>a.type==='X'&&!a.grp).map(a=>[a.name,net(a,b[a.code])]).filter(x=>x[1]!==0).sort((x,y)=>y[1]-x[1]);
+ const avg=top.length?top.reduce((s,x)=>s+x[1],0)/top.length:0;
+ return ttl()+`<div class="card"><h2>ملخص</h2><div class="kpi"><div>الإيرادات<b>${f(rev)}</b></div><div>المصروفات والتكاليف<b>${f(exp)}</b></div><div>صافي الربح (الخسارة)<b>${f(rev-exp)}</b></div><div>النقدية والبنك<b>${f(cash)}</b></div><div>العملاء<b>${f(ar)}</b></div><div>الموردون والمقاولون<b>${f(ap)}</b></div></div></div>
+ <div class="card"><h2>المصروفات حسب البند (أعلى لأقل)</h2>${top.length?bars(top.slice(0,10))+`<div class="note">الأعلى: ${esc(top[0][0])} (${f(top[0][1])}) | الأقل: ${esc(top[top.length-1][0])} (${f(top[top.length-1][1])}) | المتوسط: ${f(avg)}</div>`:'<div class="note">لا توجد قيود بعد. ابدأ من تبويب قيود اليومية.</div>'}</div>
+ <div class="card"><h2>عدد القيود</h2>${D.je.length} قيد</div>`}
+function parties(){const s=new Set();D.je.forEach(j=>j.lines.forEach(l=>l.party&&s.add(l.party)));return[...s]}
+let anK='sup',anP='';
+function ana(){const b=balances();const accs=D.acc.filter(a=>!a.grp&&a.an===anK).sort((x,y)=>x.code.localeCompare(y.code));
+ let tot=0;const rows=accs.map(a=>{const v=net(a,b[a.code]);tot+=v;return `<tr><td>${a.code}</td><td>${esc(a.name)}</td><td class="n">${f(b[a.code].dr)}</td><td class="n">${f(b[a.code].cr)}</td><td class="n">${f(v)}</td></tr>`}).join('');
+ const codes=new Set(accs.map(a=>a.code));const pm={};D.je.forEach(j=>j.lines.forEach(l=>{if(!codes.has(l.acc))return;const k=l.party||'(بدون طرف)';const a=D.acc.find(x=>x.code===l.acc);const sg=(a.type==='A'||a.type==='X')?1:-1;const p=pm[k]=pm[k]||{dr:0,cr:0,bal:0};p.dr+=+l.dr||0;p.cr+=+l.cr||0;p.bal+=((+l.dr||0)-(+l.cr||0))*sg}));
+ const pr=Object.entries(pm).sort((x,y)=>Math.abs(y[1].bal)-Math.abs(x[1].bal));
+ const exp=anK==='ga'||anK==='act';
+ const chart=pr.length?bars(pr.slice(0,10).map(x=>[x[0],x[1].bal])):(accs.length?bars(accs.map(a=>[a.name,net(a,b[a.code])]).filter(x=>x[1]!==0)):'');
+ const vals=(pr.length?pr.map(x=>x[1].bal):accs.map(a=>net(a,b[a.code])));const mx=vals.length?Math.max(...vals):0,mn=vals.length?Math.min(...vals):0,av=vals.length?vals.reduce((s,x)=>s+x,0)/vals.length:0;
+ return ttl()+`<div class="card"><h2>التحليلات</h2><div class="row"><label>النوع<select onchange="anK=this.value;render()">${Object.entries(AN).map(e=>`<option value="${e[0]}" ${anK===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select></label><button class="a s" onclick="print()">طباعة</button></div>
+ <div class="note">الحسابات المربوطة بالتحليل ده تتغير من دليل الحسابات. الطرف يتكتب في سطر القيد.</div>
+ <div class="scroll"><table><tr><th>الكود</th><th>الحساب</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan="5">لا توجد حسابات مربوطة</td></tr>'}<tr class="tot"><td colspan="4">الإجمالي</td><td class="n">${f(tot)}</td></tr></table></div></div>
+ <div class="card scroll"><h2>تفصيل حسب ${exp?'الطرف / البند':'الطرف'}</h2><table><tr><th>الطرف</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${pr.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${f(x[1].dr)}</td><td class="n">${f(x[1].cr)}</td><td class="n">${f(x[1].bal)}</td></tr>`).join('')||'<tr><td colspan="4">لا توجد حركة</td></tr>'}</table></div>
+ <div class="card"><h2>رسم: الأعلى والأقل والمتوسط</h2>${chart||'<div class="note">لا توجد بيانات</div>'}<div class="note">الأعلى ${f(mx)} | الأقل ${f(mn)} | المتوسط ${f(av)}</div></div>`}
+// ---- دليل الحسابات
+function coa(){return ttl()+`<div class="card"><h2>إضافة حساب</h2><div class="row"><label>الكود<input id="ac" size="8"></label><label>الاسم<input id="an" size="26"></label><label>النوع<select id="at">${Object.entries(TYPES).map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('')}</select></label><label>تحليل<select id="aa"><option value="">بدون</option>${Object.entries(AN).map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('')}</select></label><button class="a" onclick="addAcc()">إضافة</button></div></div>
+ <div class="card scroll"><table><tr><th>الكود</th><th>الاسم</th><th>النوع</th><th>التحليل</th><th>الرصيد</th><th></th></tr>${(()=>{const b=balances();return D.acc.slice().sort((x,y)=>x.code.localeCompare(y.code)).map(a=>`<tr class="${a.grp?'sec':''}"><td>${a.code}</td><td>${esc(a.name)}</td><td>${TYPES[a.type]}</td><td>${a.grp?'':`<select onchange="setAn('${a.code}',this.value)"><option value="">-</option>${Object.entries(AN).map(e=>`<option value="${e[0]}" ${a.an===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select>`}</td><td class="n">${a.grp?'':f(net(a,b[a.code]))}</td><td>${a.grp?'':`<button class="a d" onclick="delAcc('${a.code}')">حذف</button>`}</td></tr>`).join('')})()}</table></div>`}
+function addAcc(){const c=$('#ac').value.trim(),n=$('#an').value.trim();if(!c||!n)return alert('الكود والاسم مطلوبين');if(D.acc.some(a=>a.code===c))return alert('الكود موجود');D.acc.push({code:c,name:n,type:$('#at').value,grp:false,an:$('#aa').value});save();render()}
+function setAn(c,v){D.acc.find(a=>a.code===c).an=v;save()}
+function delAcc(c){if(D.je.some(j=>j.lines.some(l=>l.acc===c)))return alert('الحساب عليه حركة، لا يمكن حذفه');if(!confirm('حذف الحساب '+c+'؟'))return;D.acc=D.acc.filter(a=>a.code!==c);save();render()}
+// ---- القيود
+let jl=[{},{}];
+function je(){const opt=leaf().sort((a,b)=>a.code.localeCompare(b.code)).map(a=>`<option value="${a.code}">${a.code} - ${esc(a.name)}</option>`).join('');
+ const rows=jl.map((l,i)=>`<tr><td><select onchange="jl[${i}].acc=this.value"><option value="">اختر حساب</option>${opt.replace(`value="${l.acc}"`,`value="${l.acc}" selected`)}</select></td><td><input size="14" list="pl" value="${esc(l.party||'')}" onchange="jl[${i}].party=this.value"></td><td><input size="10" list="ccl" value="${esc(l.cc||'')}" onchange="jl[${i}].cc=this.value"></td><td><input size="10" type="number" step="0.01" value="${l.dr||''}" onchange="jl[${i}].dr=this.value;if(+this.value)jl[${i}].cr='';jsum()"></td><td><input size="10" type="number" step="0.01" value="${l.cr||''}" onchange="jl[${i}].cr=this.value;if(+this.value)jl[${i}].dr='';jsum()"></td><td><button class="a d" onclick="jl.splice(${i},1);render()">x</button></td></tr>`).join('');
+ const h=D.je.slice().sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no)).map(j=>`<tr><td>${j.no}</td><td>${j.date}</td><td>${j.kind==='opening'?'<span class="tag">افتتاحي</span> ':''}${esc(j.desc)}</td><td class="n">${f(j.lines.reduce((s,l)=>s+(+l.dr||0),0))}</td><td><button class="a s" onclick="showJ(${j.no})">عرض</button> <button class="a d" onclick="delJ(${j.no})">حذف</button></td></tr>`).join('');
+ return ttl()+`<div class="card"><h2>قيد جديد</h2><div class="row"><label>التاريخ<input id="jd" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>النوع<select id="jk"><option value="normal">قيد يومية</option><option value="opening">قيد افتتاحي</option></select></label><label>البيان<input id="jdesc" size="30"></label></div>
+ <datalist id="pl">${parties().map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="ccl">${D.cc.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><div class="scroll"><table><tr><th>الحساب</th><th>الطرف (مورد/مقاول/عميل/عهدة...)</th><th>مركز تكلفة</th><th>مدين</th><th>دائن</th><th></th></tr>${rows}<tr class="tot"><td colspan="3">الإجمالي</td><td class="n" id="sd">0.00</td><td class="n" id="sc">0.00</td><td id="sdiff"></td></tr></table></div>
+ <div class="row" style="margin-top:8px"><button class="a s" onclick="jl.push({});render()">+ سطر</button><button class="a" onclick="saveJ()">حفظ القيد</button></div></div>
+ <div class="card scroll"><h2>سجل القيود (${D.je.length})</h2><table><tr><th>رقم</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th></th></tr>${h}</table></div><div id="jv"></div>`}
+function after_je(){jsum()}
+function jsum(){const d=jl.reduce((s,l)=>s+(+l.dr||0),0),c=jl.reduce((s,l)=>s+(+l.cr||0),0);if(!$('#sd'))return;$('#sd').textContent=f(d);$('#sc').textContent=f(c);const df=Math.round((d-c)*100)/100;$('#sdiff').innerHTML=df===0&&d>0?'<span class="ok">متوازن</span>':'<span class="bad">فرق '+f(df)+'</span>'}
+function saveJ(){const L=jl.filter(l=>l.acc&&(+l.dr||+l.cr));const d=L.reduce((s,l)=>s+(+l.dr||0),0),c=L.reduce((s,l)=>s+(+l.cr||0),0);
+ if(L.length<2)return alert('القيد لازم سطرين على الأقل');if(Math.round((d-c)*100)!==0)return alert('القيد غير متوازن');
+ if(!$('#jd').value)return alert('التاريخ مطلوب');
+ D.je.push({no:D.seq++,date:$('#jd').value,kind:$('#jk').value,desc:$('#jdesc').value,lines:L.map(l=>({acc:l.acc,dr:+l.dr||0,cr:+l.cr||0,party:(l.party||'').trim(),cc:(l.cc||'').trim()}))});save();jl=[{},{}];render()}
+function delJ(n){if(!confirm('حذف القيد '+n+'؟'))return;D.je=D.je.filter(j=>j.no!==n);save();render()}
+function showJ(n){const j=D.je.find(x=>x.no===n);$('#jv').innerHTML=`<div class="card"><h2>قيد رقم ${n} - ${j.date}</h2><div>${esc(j.desc)}</div><table><tr><th>الحساب</th><th>الطرف</th><th>مركز</th><th>مدين</th><th>دائن</th></tr>${j.lines.map(l=>`<tr><td>${esc(accN(l.acc))}</td><td>${esc(l.party||'')}</td><td>${esc(l.cc||'')}</td><td class="n">${l.dr?f(l.dr):''}</td><td class="n">${l.cr?f(l.cr):''}</td></tr>`).join('')}</table></div>`;$('#jv').scrollIntoView()}
+// ---- الأستاذ
+let glA='',glF='',glT='';
+function gl(){const opt=leaf().sort((a,b)=>a.code.localeCompare(b.code)).map(a=>`<option value="${a.code}" ${a.code===glA?'selected':''}>${a.code} - ${esc(a.name)}</option>`).join('');
+ let body='';if(glA){const a=D.acc.find(x=>x.code===glA);let run=0;const sgn=(a.type==='A'||a.type==='X')?1:-1;
+  const op=D.je.filter(j=>glF&&j.date<glF).flatMap(j=>j.lines).filter(l=>l.acc===glA).reduce((s,l)=>s+(+l.dr||0)-(+l.cr||0),0);run=op*sgn;
+  let tdr=0,tcr=0;const rows=[];D.je.slice().sort((x,y)=>(x.date+String(x.no).padStart(6,'0')).localeCompare(y.date+String(y.no).padStart(6,'0'))).forEach(j=>{if(glF&&j.date<glF)return;if(glT&&j.date>glT)return;j.lines.filter(l=>l.acc===glA).forEach(l=>{run+=((+l.dr||0)-(+l.cr||0))*sgn;tdr+=+l.dr||0;tcr+=+l.cr||0;rows.push(`<tr><td>${j.date}</td><td>${j.no}</td><td>${esc(j.desc)}</td><td class="n">${l.dr?f(l.dr):''}</td><td class="n">${l.cr?f(l.cr):''}</td><td class="n">${f(run)}</td></tr>`)})});
+  body=`<table><tr><th>التاريخ</th><th>قيد</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${glF?`<tr class="sec"><td colspan="5">رصيد أول المدة</td><td class="n">${f(op*sgn)}</td></tr>`:''}${rows.join('')}<tr class="tot"><td colspan="3">الإجمالي</td><td class="n">${f(tdr)}</td><td class="n">${f(tcr)}</td><td class="n">${f(run)}</td></tr></table>`}
+ return ttl()+`<div class="card"><h2>الأستاذ العام</h2><div class="row"><label>الحساب<select onchange="glA=this.value;render()"><option value="">اختر</option>${opt}</select></label><label>من<input type="date" value="${glF}" onchange="glF=this.value;render()"></label><label>إلى<input type="date" value="${glT}" onchange="glT=this.value;render()"></label><button class="a s" onclick="print()">طباعة</button></div><div class="scroll">${body||'<div class="note">اختر حساب.</div>'}</div></div>`}
+// ---- ميزان المراجعة
+let tbT='';
+function tb(){const b=balances(tbT);let td=0,tc=0;const rows=leaf().sort((a,b)=>a.code.localeCompare(b.code)).map(a=>{const x=b[a.code]||{dr:0,cr:0};if(!x.dr&&!x.cr)return'';const nb=x.dr-x.cr;const d=nb>0?nb:0,c=nb<0?-nb:0;td+=d;tc+=c;return `<tr><td>${a.code}</td><td>${esc(a.name)}</td><td class="n">${f(x.dr)}</td><td class="n">${f(x.cr)}</td><td class="n">${d?f(d):''}</td><td class="n">${c?f(c):''}</td></tr>`}).join('');
+ const ok=Math.round((td-tc)*100)===0;
+ return ttl()+`<div class="card"><h2>ميزان المراجعة</h2><div class="row"><label>حتى تاريخ<input type="date" value="${tbT}" onchange="tbT=this.value;render()"></label><button class="a s" onclick="print()">طباعة</button></div><div class="scroll"><table><tr><th>الكود</th><th>الحساب</th><th>مجموع مدين</th><th>مجموع دائن</th><th>رصيد مدين</th><th>رصيد دائن</th></tr>${rows}<tr class="tot"><td colspan="4">الإجمالي</td><td class="n">${f(td)}</td><td class="n">${f(tc)}</td></tr></table></div><p class="${ok?'ok':'bad'}">${ok?'الميزان متوازن':'الميزان غير متوازن، فرق '+f(td-tc)}</p></div>`}
+// ---- قائمة الدخل
+let isF='',isT='';
+function is(){const b=balances(isT,isF);const sec=(t,lbl)=>{let tot=0;const r=D.acc.filter(a=>a.type===t&&!a.grp).sort((a,b)=>a.code.localeCompare(b.code)).map(a=>{const v=net(a,b[a.code]);if(!v)return'';tot+=v;return `<tr><td>${a.code} ${esc(a.name)}</td><td class="n">${f(v)}</td></tr>`}).join('');return{h:`<tr class="sec"><td colspan="2">${lbl}</td></tr>${r}<tr class="tot"><td>إجمالي ${lbl}</td><td class="n">${f(tot)}</td></tr>`,t:tot}};
+ const R=sec('R','الإيرادات'),X=sec('X','المصروفات والتكاليف');const np=R.t-X.t;
+ const tax=np>0?np*D.tax.corp/100:0;
+ return ttl()+`<div class="card"><h2>قائمة الدخل</h2><div class="row"><label>من<input type="date" value="${isF}" onchange="isF=this.value;render()"></label><label>إلى<input type="date" value="${isT}" onchange="isT=this.value;render()"></label><button class="a s" onclick="print()">طباعة</button></div><table>${R.h}${X.h}<tr class="tot"><td>صافي الربح (الخسارة) قبل الضريبة</td><td class="n">${f(np)}</td></tr><tr><td>تقدير ضريبة الأرباح (${D.tax.corp}%) - تقدير محاسبي بدون تسويات ضريبية</td><td class="n">${f(tax)}</td></tr><tr class="tot"><td>صافي الربح بعد الضريبة (تقديري)</td><td class="n">${f(np-tax)}</td></tr></table></div>`}
+// ---- المركز المالي
+let bsT='';
+function bs(){const b=balances(bsT);let np=0;D.acc.forEach(a=>{if(a.grp)return;if(a.type==='R')np+=net(a,b[a.code]);if(a.type==='X')np-=net(a,b[a.code])});
+ const sec=(t,lbl,extra)=>{let tot=0;const r=D.acc.filter(a=>a.type===t&&!a.grp).sort((a,b)=>a.code.localeCompare(b.code)).map(a=>{const v=net(a,b[a.code]);if(!v)return'';tot+=v;return `<tr><td>${a.code} ${esc(a.name)}</td><td class="n">${f(v)}</td></tr>`}).join('');if(extra){tot+=extra[1];}return{h:`<tr class="sec"><td colspan="2">${lbl}</td></tr>${r}${extra?`<tr><td>${extra[0]}</td><td class="n">${f(extra[1])}</td></tr>`:''}<tr class="tot"><td>إجمالي ${lbl}</td><td class="n">${f(tot)}</td></tr>`,t:tot}};
+ const A=sec('A','الأصول'),L=sec('L','الالتزامات'),E=sec('E','حقوق الملكية',['أرباح (خسائر) الفترة',np]);const ok=Math.round((A.t-L.t-E.t)*100)===0;
+ return ttl()+`<div class="card"><h2>قائمة المركز المالي</h2><div class="row"><label>حتى تاريخ<input type="date" value="${bsT}" onchange="bsT=this.value;render()"></label><button class="a s" onclick="print()">طباعة</button></div><table>${A.h}${L.h}${E.h}<tr class="tot"><td>إجمالي الالتزامات وحقوق الملكية</td><td class="n">${f(L.t+E.t)}</td></tr></table><p class="${ok?'ok':'bad'}">${ok?'المركز المالي متوازن':'غير متوازن، فرق '+f(A.t-L.t-E.t)}</p><div class="note">قائمتا التدفقات النقدية وحقوق الملكية: المرحلة التالية.</div></div>`}
+// ---- الضرائب
+function tax(){const t=D.tax;const inp=(k,l,u)=>`<label>${l}<input type="number" step="0.01" value="${t[k]}" style="width:110px" onchange="D.tax['${k}']=this.value===''?'':+this.value;save()"> ${u||''}</label>`;
+ return ttl()+`<div class="card"><h2>نسب الضرائب والتأمينات (تم التحقق 30 نوفمبر 2026)</h2><p class="note">النسب قابلة للتعديل. المصادر في آخر الصفحة. الدمغة لم أتحقق من نسبتها بعد فسيبتها فاضية: اكتبها بنفسك حسب نوع العقد.</p>
+ <div class="row">${inp('vat','القيمة المضافة العامة','%')}${inp('vatMach','آلات ومعدات الإنتاج','%')}${inp('corp','ضريبة أرباح الشركات','%')}${inp('stamp','دمغة (حسب العقد)','%')}</div>
+ <div class="row">${inp('whtSupply','خصم: مقاولات وتوريدات ومشتريات','%')}${inp('whtService','خصم: خدمات','%')}${inp('whtCommission','خصم: عمولة وسمسرة','%')}${inp('whtProf','أتعاب مهن غير تجارية','%')}${inp('whtMin','حد الخصم للمبلغ الواحد','ج')}${inp('whtMinProf','حد أتعاب المهن','ج')}</div>
+ <div class="row">${inp('siEmp','تأمينات: حصة العامل','%')}${inp('siEr','تأمينات: حصة صاحب العمل','%')}${inp('siMin','أدنى أجر تأميني شهري','ج')}${inp('siMax','أقصى أجر تأميني شهري','ج')}${inp('personal','إعفاء شخصي سنوي','ج')}</div></div>
+ <div class="card"><h2>حاسبة سريعة: خصم وتحصيل وقيمة مضافة</h2><div class="row"><label>المبلغ قبل القيمة المضافة<input id="cb" type="number" value="100000"></label><label>النوع<select id="ck"><option value="whtSupply">مقاولات / توريد</option><option value="whtService">خدمات</option><option value="whtCommission">عمولة وسمسرة</option><option value="whtProf">أتعاب مهن</option></select></label><button class="a" onclick="calcW()">احسب</button></div><div id="cw"></div><div class="note">الخصم يتحسب على الصافي قبل القيمة المضافة.</div></div>
+ <div class="card"><h2>حاسبة مرتب: كسب عمل وتأمينات</h2><div class="row"><label>الأجر الشهري الخاضع (إجمالي)<input id="ps" type="number" value="15000"></label><label>الأجر التأميني<input id="pi" type="number" value="15000"></label><button class="a" onclick="calcP()">احسب</button></div><div id="cp"></div><div class="note">الحساب بعد خصم حصة العامل والإعفاء الشخصي، على الشرائح السنوية. تقدير، وتسوية يناير قد تفرق. شريحة الدخل الأكبر من 600 ألف مطبقة.</div></div>
+ <div class="card"><h2>نسب الإهلاك (المادة 25 من قانون 91 لسنة 2005)</h2><table><tr><th>الأصل</th><th>النسبة</th><th>الأساس</th></tr><tr><td>مبانٍ ومنشآت وتجهيزات وسفن وطائرات</td><td>5%</td><td>التكلفة (قسط ثابت)</td></tr><tr><td>أصول معنوية مشتراة وشهرة</td><td>10%</td><td>التكلفة</td></tr><tr><td>حاسبات آلية ونظم معلومات وبرامج وأجهزة تخزين</td><td>50%</td><td>أساس الإهلاك (قسط متناقص)</td></tr><tr><td>باقي الأصول (آلات، سيارات، أثاث، إلخ)</td><td>25%</td><td>أساس الإهلاك (قسط متناقص)</td></tr><tr><td>أراضٍ وأعمال فنية ومجوهرات</td><td>لا إهلاك</td><td></td></tr></table><div class="note">دي النسب الضريبية. الإهلاك المحاسبي ممكن يختلف حسب العمر الإنتاجي. تبويب الأصول الثابتة هييجي في المرحلة التالية.</div></div>
+ <div class="card"><h2>المصادر</h2><div class="note" style="direction:ltr;text-align:left">VAT 14% / 5%, corporate 22.5%, withholding: npiegypt.com/articles/guides/egypt-tax-rates-and-thresholds ; npiegypt.com/ar/articles/guides/withholding-tax-form-41-egypt<br>Social insurance 11% / 18.75%, min 2,700 max 16,700 (2026): hr.keyt.cloud/ar/guides/egypt-social-insurance ; legal500.com (Egypt social insurance)<br>Payroll brackets Law 7/2024 + personal exemption 20,000: eta.gov.eg ; npiegypt.com<br>Depreciation art. 25 Law 91/2005: wipo.int/wipolex/ar/text/578784</div></div>`}
+function calcW(){const b=+$('#cb').value,k=$('#ck').value;const min=k==='whtProf'?D.tax.whtMinProf:D.tax.whtMin;const w=b>min?b*D.tax[k]/100:0;const v=b*D.tax.vat/100;$('#cw').innerHTML=`<table><tr><td>قيمة مضافة ${D.tax.vat}%</td><td class="n">${f(v)}</td></tr><tr><td>خصم تحت حساب الضريبة ${D.tax[k]}%</td><td class="n">${f(w)}</td></tr><tr class="tot"><td>الصافي المدفوع (المبلغ + القيمة المضافة - الخصم)</td><td class="n">${f(b+v-w)}</td></tr></table>`}
+function incTax(n){n=Math.floor(n/10)*10;const s=[[40000,0],[15000,10],[15000,15],[130000,20],[200000,22.5],[200000,25]];
+ // الشرائح الأساسية للدخل حتى 600 ألف
+ const full=(x)=>{let r=x,t=0;for(const [w,p] of s){const a=Math.min(r,w);if(a<=0)break;t+=a*p/100;r-=a}if(r>0)t+=r*25/100;return t};
+ if(n<=600000)return full(n);
+ if(n<=700000)return bracket(n,[[55000,10],[15000,15],[130000,20],[200000,22.5],[200000,25]]);
+ if(n<=800000)return bracket(n,[[70000,15],[130000,20],[200000,22.5],[200000,25]]);
+ if(n<=900000)return bracket(n,[[200000,20],[200000,22.5],[200000,25]]);
+ if(n<=1200000)return bracket(n,[[400000,22.5],[Infinity,25]]);
+ return 1200000*0.25+(n-1200000)*0.275}
+function bracket(n,s){let r=n,t=0;for(const [w,p] of s){const a=Math.min(r,w);if(a<=0)break;t+=a*p/100;r-=a}return t}
+function calcP(){const g=+$('#ps').value,i=Math.min(Math.max(+$('#pi').value,D.tax.siMin),D.tax.siMax);const si=i*D.tax.siEmp/100,er=i*D.tax.siEr/100;const ann=(g-si)*12-D.tax.personal;const tx=ann>0?incTax(ann):0;
+ $('#cp').innerHTML=`<table><tr><td>تأمينات حصة العامل</td><td class="n">${f(si)}</td></tr><tr><td>تأمينات حصة صاحب العمل</td><td class="n">${f(er)}</td></tr><tr><td>صافي الدخل السنوي الخاضع</td><td class="n">${f(Math.max(ann,0))}</td></tr><tr><td>ضريبة كسب العمل سنوياً</td><td class="n">${f(tx)}</td></tr><tr><td>ضريبة كسب العمل شهرياً</td><td class="n">${f(tx/12)}</td></tr><tr class="tot"><td>صافي المرتب</td><td class="n">${f(g-si-tx/12)}</td></tr></table>`}
+// ---- الإعدادات
+function set(){return ttl()+`<div class="card"><h2>الإعدادات</h2><div class="row"><label>اسم المنشأة<input value="${esc(D.co.name)}" onchange="D.co.name=this.value;save();ttlRefresh()"></label><label>النشاط<select onchange="D.co.act=this.value;save()">${Object.entries(ACT).map(e=>`<option value="${e[0]}" ${D.co.act===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select></label></div>
+ <div class="note">البيانات محفوظة على جهازك فقط (المتصفح). اعمل "نسخة احتياطية" بانتظام. مسح بيانات المتصفح بيمسح البرنامج.</div><p><button class="a d" onclick="if(confirm('مسح كل البيانات؟')&&confirm('متأكد؟ لا رجعة')){localStorage.removeItem(KEY);D=seed();go('dash')}">مسح كل البيانات</button></p></div>`}
+function ttlRefresh(){}
+function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='mahmoud-shahin-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+function importJ(i){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.acc||!x.je)throw 0;if(confirm('استبدال البيانات الحالية؟')){D=x;if(!D.tax)D.tax=taxDefaults();save();go('dash')}}catch(e){alert('ملف غير صالح')}};r.readAsText(i.files[0])}
+nav();render();
+</script>
+</body>
+</html>

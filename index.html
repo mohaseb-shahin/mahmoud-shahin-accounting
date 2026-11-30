@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>محمود شاهين - برنامج الدورة المحاسبية</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d4e89"><link rel="icon" href="icon.svg">
 <style>
 :root{--b:#1d4e89;--bg:#f4f6f9;--g:#2e7d32;--r:#c62828}
 *{box-sizing:border-box}
@@ -371,6 +372,7 @@ function postPayroll(){const g=+$('#ps').value,i=Math.min(Math.max(+$('#pi').val
  postJ('pr:'+Date.now(),date,'مرتب '+name,[J2('5201',g),J2('5202',er),J2('2204',0,si+er),J2('2203',0,tx),J2('1202',0,r2(g-si-tx))]);save();alert('تم ترحيل قيد المرتب (الصافي من البنك)');go('je')}
 
 nav();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

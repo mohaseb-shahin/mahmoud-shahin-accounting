@@ -41,7 +41,7 @@ button.s{background:#607d8b}
 </head>
 <body>
 <header><h1>محمود شاهين <small style="font-weight:normal">| برنامج الدورة المحاسبية</small></h1>
-<div class="noprint"><button class="a s" onclick="exportJ()">نسخة احتياطية</button> <button class="a s" onclick="document.getElementById('imp').click()">استرجاع</button> <input id="imp" type="file" accept=".json" hidden onchange="importJ(this)"></div></header>
+<div class="noprint"><span id="stat" style="font-size:12px;margin-inline-end:8px"></span><button class="a s" id="instb" style="display:none" onclick="doInstall()">تثبيت</button> <button class="a s" onclick="exportX()">Excel</button> <button class="a s" onclick="exportJ()">نسخة احتياطية</button> <button class="a s" onclick="document.getElementById('imp').click()">استرجاع</button> <button class="a s" onclick="lockNow()">قفل</button> <input id="imp" type="file" accept=".json" hidden onchange="importJ(this)"></div></header>
 <nav id="nav"></nav>
 <main id="app"></main>
 <script>
@@ -64,14 +64,12 @@ const COA0=[
 ['5201','مرتبات وأجور إدارية','X'],['5202','تأمينات - حصة صاحب العمل','X'],['5203','إيجارات','X'],['5204','كهرباء ومياه واتصالات','X'],['5205','مصروفات إدارية وعمومية','X'],['5206','مصروفات بيع وتسويق','X'],['5207','أتعاب مهنية','X'],['5208','مصروف الإهلاك','X'],['5209','مصروفات بنكية وفوائد','X'],['5210','ضريبة دمغة','X'],['5211','مصروفات صيانة','X'],['5212','انتقالات وسفر','X'],['5213','ضيافة ونثرية','X'],['5214','مصروفات تأمين','X'],['5301','مصروفات موقع / مشروع','X'],['5302','عمالة يومية','X'],['5303','إيجار معدات','X'],['5304','وقود وزيوت','X']
 ];
 let D=load();
-function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}
- return seed()}
+function load(){return seed()}
 function seed(){return{v:1,co:{name:'',act:'fin',fy:new Date().getFullYear()},
  acc:COA0.map(a=>({code:a[0],name:a[1],type:a[2],grp:!!a[3],an:AN0[a[0]]||''})),cc:[],je:[],seq:1,
  fa:[],tax:taxDefaults()}}
 function taxDefaults(){return{vat:14,vatMach:5,whtSupply:1,whtService:3,whtCommission:5,whtProf:5,whtMin:300,whtMinProf:100,
  siEmp:11,siEr:18.75,siMin:2700,siMax:16700,personal:20000,corp:22.5,stamp:''}}
-function save(){localStorage.setItem(KEY,JSON.stringify(D))}
 const $=s=>document.querySelector(s);
 const f=(n,d=2)=>{n=+n||0;const s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});return n<0?'('+s+')':s};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -189,7 +187,7 @@ function calcP(){const g=+$('#ps').value,i=Math.min(Math.max(+$('#pi').value,D.t
  $('#cp').innerHTML=`<table><tr><td>تأمينات حصة العامل</td><td class="n">${f(si)}</td></tr><tr><td>تأمينات حصة صاحب العمل</td><td class="n">${f(er)}</td></tr><tr><td>صافي الدخل السنوي الخاضع</td><td class="n">${f(Math.max(ann,0))}</td></tr><tr><td>ضريبة كسب العمل سنوياً</td><td class="n">${f(tx)}</td></tr><tr><td>ضريبة كسب العمل شهرياً</td><td class="n">${f(tx/12)}</td></tr><tr class="tot"><td>صافي المرتب</td><td class="n">${f(g-si-tx/12)}</td></tr></table>`}
 // ---- الإعدادات
 function set(){return ttl()+`<div class="card"><h2>الإعدادات</h2><div class="row"><label>اسم المنشأة<input value="${esc(D.co.name)}" onchange="D.co.name=this.value;save();ttlRefresh()"></label><label>النشاط<select onchange="D.co.act=this.value;save()">${Object.entries(ACT).map(e=>`<option value="${e[0]}" ${D.co.act===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select></label></div>
- <h2 style="margin-top:12px">أقسام الموردين والمقاولين</h2><div class="scroll"><table><tr><th>الطرف</th><th>النوع</th><th>القسم</th></tr>${D.pty.map(p=>`<tr><td>${esc(p.name)}</td><td>${PK[p.kind]}</td><td><select onchange="pOf('${esc(p.name)}').dept=this.value;save()">${optList(DEPT,p.dept,'غير محدد')}</select></td></tr>`).join('')||'<tr><td colspan=3>لا يوجد</td></tr>'}</table></div><div class="note">البيانات محفوظة على جهازك فقط (المتصفح). اعمل "نسخة احتياطية" بانتظام. مسح بيانات المتصفح بيمسح البرنامج.</div><p><button class="a d" onclick="if(confirm('مسح كل البيانات؟')&&confirm('متأكد؟ لا رجعة')){localStorage.removeItem(KEY);D=seed();go('dash')}">مسح كل البيانات</button></p></div>`}
+ <h2 style="margin-top:12px">أقسام الموردين والمقاولين</h2><div class="scroll"><table><tr><th>الطرف</th><th>النوع</th><th>القسم</th></tr>${D.pty.map(p=>`<tr><td>${esc(p.name)}</td><td>${PK[p.kind]}</td><td><select onchange="pOf('${esc(p.name)}').dept=this.value;save()">${optList(DEPT,p.dept,'غير محدد')}</select></td></tr>`).join('')||'<tr><td colspan=3>لا يوجد</td></tr>'}</table></div><div class="note">البيانات مشفرة بكلمة المرور ومحفوظة على الخادم وعلى الجهاز. "نسخة احتياطية" بتنزل ملف JSON غير مشفر يمكن استرجاعه، و Excel للقراءة فقط. <button class=\"a s\" onclick=\"changePw()\">تغيير كلمة المرور</button></div><p><button class="a d" onclick="if(confirm('مسح كل البيانات؟')&&confirm('متأكد؟ لا رجعة')){D=seed();save();go('dash')}">مسح كل البيانات</button></p></div>`}
 function ttlRefresh(){}
 function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='mahmoud-shahin-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
 function importJ(i){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.acc||!x.je)throw 0;if(confirm('استبدال البيانات الحالية؟')){D=x;ensure();save();go('dash')}}catch(e){alert('ملف غير صالح')}};r.readAsText(i.files[0])}
@@ -371,7 +369,59 @@ function taxsum(){const b=balances();const g=c=>{const x=b[c]||{dr:0,cr:0};retur
 function postPayroll(){const g=+$('#ps').value,i=Math.min(Math.max(+$('#pi').value,D.tax.siMin),D.tax.siMax);const si=r2(i*D.tax.siEmp/100),er=r2(i*D.tax.siEr/100);const ann=(g-si)*12-D.tax.personal;const tx=r2((ann>0?incTax(ann):0)/12);const name=prompt('اسم الموظف');if(!name)return;const date=prompt('تاريخ القيد (yyyy-mm-dd)',new Date().toISOString().slice(0,10));if(!date)return;
  postJ('pr:'+Date.now(),date,'مرتب '+name,[J2('5201',g),J2('5202',er),J2('2204',0,si+er),J2('2203',0,tx),J2('1202',0,r2(g-si-tx))]);save();alert('تم ترحيل قيد المرتب (الصافي من البنك)');go('je')}
 
-nav();render();
+// ================= الحماية والحفظ على الخادم =================
+const BK={url:'https://ogmnehypulwoekenazdm.supabase.co',key:'sb_publishable_wp8lceUT6lRT_I8M_o1bLQ_wDqt8Hln',table:'mohaseb_doc',id:(location.search.indexOf('test=')>=0?99:2)};
+const LB='ms_blob_v2'+(BK.id===99?'_t':'');
+let CK=null,lastRemote=null,saveT=null,stat='';
+const enc=new TextEncoder();
+async function mkKey(p){const m=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('mahmoud-shahin-salt-v1'),iterations:150000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const b64=u=>{let s='';u.forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function encD(o){const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},CK,enc.encode(JSON.stringify(o))));const a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);return b64(a)}
+async function decD(t){const a=unb64(t);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},CK,a.slice(12));return JSON.parse(new TextDecoder().decode(p))}
+async function rGet(){const r=await fetch(`${BK.url}/rest/v1/${BK.table}?id=eq.${BK.id}&select=blob`,{headers:{apikey:BK.key,Authorization:'Bearer '+BK.key}});if(!r.ok)throw new Error('http '+r.status);const j=await r.json();return j.length?j[0].blob:null}
+async function rPut(b){const r=await fetch(`${BK.url}/rest/v1/${BK.table}`,{method:'POST',headers:{apikey:BK.key,Authorization:'Bearer '+BK.key,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify([{id:BK.id,blob:b}])});if(!r.ok)throw new Error('http '+r.status)}
+function setStat(t,c){stat=t;const e=document.getElementById('stat');if(e){e.textContent=t;e.style.color=c||'#fff'}}
+function save(){if(!CK)return;D.rev=(D.rev||0)+1;clearTimeout(saveT);setStat('جارٍ الحفظ...');saveT=setTimeout(persist,400)}
+async function persist(){try{const b=await encD(D);localStorage.setItem(LB,b);
+  try{const cur=await rGet();if(lastRemote!==null&&cur!==null&&cur!==lastRemote&&cur!=='EMPTY'){if(!confirm('البيانات على الخادم اتغيرت من جهاز تاني. استبدالها بنسختك؟ (إلغاء = تحميل نسخة الخادم)')){location.reload();return}}
+   await rPut(b);lastRemote=b;setStat('تم الحفظ على الخادم والجهاز','#a5d6a7')}catch(e){setStat('محفوظ على الجهاز فقط، لا يوجد اتصال بالخادم','#ffcc80')}}catch(e){setStat('خطأ في الحفظ','#ef9a9a')}}
+function lockHTML(first){return `<div id="lock" style="position:fixed;inset:0;background:#1d4e89;z-index:99;display:flex;align-items:center;justify-content:center"><div class="card" style="width:min(92vw,360px);text-align:center"><h2>محمود شاهين</h2><div id="lm" class="note" style="margin-bottom:8px">${first}</div><input id="lp" type="password" placeholder="كلمة المرور" style="width:100%;margin-bottom:8px" autocomplete="off"><input id="lp2" type="password" placeholder="أعد كتابة كلمة المرور" style="width:100%;margin-bottom:8px;display:none" autocomplete="off"><button class="a" style="width:100%" onclick="unlock()">دخول</button><div id="le" class="bad" style="margin-top:8px"></div><div class="note" style="margin-top:8px">كلمة المرور هي مفتاح تشفير البيانات. لو ضاعت مفيش طريقة لاسترجاعها، فاحتفظ بنسخة احتياطية.</div></div></div>`}
+let MODE='check',REM=null,LOC=null;
+async function startLock(){document.body.insertAdjacentHTML('beforeend',lockHTML('جارٍ الاتصال...'));LOC=localStorage.getItem(LB);
+ try{REM=await rGet()}catch(e){REM=undefined}
+ const real=x=>x&&x!=='EMPTY'&&x!=='probe';
+ if(real(REM)||real(LOC)){MODE='open';$('#lm').textContent=REM===undefined?'بدون اتصال: سيتم الفتح من نسخة الجهاز':'اكتب كلمة المرور للدخول'}
+ else{MODE='new';$('#lm').textContent='أول مرة: اختار كلمة مرور للبرنامج';$('#lp2').style.display='block'}
+ $('#lp').focus();document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#lock'))unlock()})}
+async function unlock(){const p=$('#lp').value;$('#le').textContent='';if(p.length<6)return $('#le').textContent='كلمة المرور 6 حروف على الأقل';
+ try{if(MODE==='new'){if(p!==$('#lp2').value)return $('#le').textContent='كلمتا المرور غير متطابقتين';CK=await mkKey(p);
+   const old=localStorage.getItem('mahmoud_shahin_acc_v1');if(old){try{D=JSON.parse(old)}catch(e){}}localStorage.removeItem('mahmoud_shahin_acc_v1');
+   ensure();await persist()}
+  else{CK=await mkKey(p);const real=x=>x&&x!=='EMPTY'&&x!=='probe';const src=real(REM)?REM:LOC;try{D=await decD(src)}catch(e){CK=null;return $('#le').textContent='كلمة المرور غير صحيحة'}
+   lastRemote=real(REM)?REM:null;ensure();if(!real(REM)&&REM!==undefined)persist();else setStat(REM===undefined?'بدون اتصال: نسخة الجهاز':'تم تحميل البيانات من الخادم','#a5d6a7')}
+  $('#lock').remove();boot()}catch(e){$('#le').textContent='خطأ: '+e.message}}
+function boot(){nav();render();if(location.hash.length>1&&window[location.hash.slice(1)])go(location.hash.slice(1))}
+function lockNow(){location.reload()}
+async function changePw(){const a=prompt('كلمة المرور الجديدة (6 حروف على الأقل)');if(!a||a.length<6)return alert('كلمة قصيرة');const b=prompt('أعد كتابتها');if(a!==b)return alert('غير متطابقتين');CK=await mkKey(a);lastRemote=null;await persist();alert('تم تغيير كلمة المرور. استخدمها في الدخول القادم، وفي كل الأجهزة.')}
+// ---- تصدير Excel (قراءة فقط) بصيغة XML يفتحها Excel
+function xs(name,rows){const e=v=>String(v??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));return `<Worksheet ss:Name="${e(name).slice(0,31)}"><Table>${rows.map((r,i)=>`<Row>${r.map(v=>typeof v==='number'?`<Cell><Data ss:Type="Number">${v}</Data></Cell>`:`<Cell${i===0?' ss:StyleID="h"':''}><Data ss:Type="String">${e(v)}</Data></Cell>`).join('')}</Row>`).join('')}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DisplayRightToLeft/></WorksheetOptions></Worksheet>`}
+function exportX(){const b=balances();const S=[];
+ S.push(xs('ميزان المراجعة',[['الكود','الحساب','مدين','دائن','رصيد'],...D.acc.filter(a=>!a.grp).map(a=>[a.code,a.name,b[a.code].dr,b[a.code].cr,b[a.code].dr-b[a.code].cr])]));
+ S.push(xs('دليل الحسابات',[['الكود','الاسم','النوع','التحليل'],...D.acc.map(a=>[a.code,a.name,TYPES[a.type],AN[a.an]||''])]));
+ S.push(xs('القيود',[['رقم','التاريخ','النوع','البيان','الحساب','الطرف','المركز','مدين','دائن'],...D.je.flatMap(j=>j.lines.map(l=>[j.no,j.date,j.kind,j.desc,l.acc,l.party||'',l.cc||'',+l.dr||0,+l.cr||0]))]));
+ S.push(xs('الفواتير',[['رقم','النوع','التاريخ','الطرف','مرتبط','الصافي','ضريبة','خصم','الإجمالي'],...D.inv.map(d=>[d.no,d.type==='S'?'بيع':'شراء',d.date,d.party,d.ref||'',d.net,d.vat,d.whtAmt,d.total])]));
+ S.push(xs('أوامر شراء',[['رقم','التاريخ','المورد','الوصف','القيمة','الحالة'],...D.po.map(p=>[p.no,p.date,p.party,p.desc||'',p.amount,p.status])]));
+ S.push(xs('مستخلصات',[['رقم','التاريخ','المقاول','الوصف','القيمة','خصومات'],...D.cert.map(p=>[p.no,p.date,p.party,p.desc||'',p.amount,p.ded||0])]));
+ S.push(xs('دفعات',[['رقم','التاريخ','الطرف','النوع','الوسيلة','المبلغ'],...D.pay.map(p=>[p.no,p.date,p.party,PK[p.kind],p.method,p.amount])]));
+ const st=stock();S.push(xs('المخزون',[['الصنف','الوحدة','الكمية','الحد الأدنى','متوسط التكلفة','القيمة'],...D.it.map(i=>[i.name,i.unit||'',st[i.id].qty,+i.min||0,st[i.id].avg,st[i.id].qty*st[i.id].avg])]));
+ S.push(xs('الأصول',[['الأصل','التاريخ','التكلفة'],...D.fa.map(a=>[a.name,a.date,a.cost])]));
+ const x=`<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#DDE7F3" ss:Pattern="Solid"/></Style></Styles>${S.join('')}</Workbook>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/vnd.ms-excel'}));a.download='mahmoud-shahin-'+new Date().toISOString().slice(0,10)+'.xls';a.click()}
+let _ip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_ip=e;const b=document.getElementById('instb');if(b)b.style.display=''});
+function doInstall(){if(_ip){_ip.prompt()}else alert('من Chrome أو Edge: قائمة المتصفح ثم "تثبيت التطبيق" أو "Install app".')}
+
+startLock();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

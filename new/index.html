@@ -362,16 +362,55 @@ function notes(){const st=stock();const stk=D.it.map(i=>`<tr><td>${esc(i.name)}<
  ${nt(12,'مصروفات النشاط والتكاليف المباشرة',a=>a.an==='act')}
  ${nt(13,'المصروفات الإدارية والعمومية',a=>a.an==='ga')}`}
 // ---- تقارير الإدارة
-let rpK='sup';
-function rep(){const k=rpK;const names=[...new Set([...D.pty.filter(p=>p.kind===k).map(p=>p.name)])];
+let rpK='sup',rpR='parties';
+const RPR={parties:'تقرير الأطراف (موردين/مقاولين/عملاء)',adv:'السلف',cust:'العهد',pl:'أرباح وخسائر الشركة',fa:'الأصول الثابتة',sales:'المبيعات',purch:'المشتريات',stock:'المخزن',costs:'التكاليف',contracts:'العقود والمشروعات',odr:'أرصدة مدينة أخرى',ocr:'أرصدة دائنة أخرى',tax:'تقارير الضرائب'};
+function rpSel(){return `<label>التقرير<select onchange="rpR=this.value;render()">${Object.entries(RPR).map(e=>`<option value="${e[0]}" ${rpR===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select></label>`}
+function repParties(){const k=rpK;const names=[...new Set([...D.pty.filter(p=>p.kind===k).map(p=>p.name)])];
  const rows=names.map(n=>{const po=D.po.filter(p=>p.party===n).reduce((s,p)=>s+p.amount,0),ct=D.cert.filter(p=>p.party===n).reduce((s,p)=>s+p.amount-(p.ded||0),0);const iv=D.inv.filter(d=>!d.cancelled&&d.party===n).reduce((s,d)=>s+d.total,0);const py=D.pay.filter(p=>!p.cancelled&&p.party===n).reduce((s,p)=>s+p.amount,0);const nd=pOf(n);return{n,dept:nd?nd.dept:'',po,ct,iv,py,bal:iv-py}});
  const T=rows.reduce((s,r)=>({po:s.po+r.po,ct:s.ct+r.ct,iv:s.iv+r.iv,py:s.py+r.py,bal:s.bal+r.bal}),{po:0,ct:0,iv:0,py:0,bal:0});
  const dep={};rows.forEach(r=>{const d=r.dept||'غير محدد';dep[d]=dep[d]||{py:0,iv:0,c:0};dep[d].py+=r.py;dep[d].iv+=r.iv;dep[d].c++});
  const dp=Object.entries(dep).map(e=>[e[0],e[1].py]);const vs=dp.map(x=>x[1]);
- return ttl()+`<div class="card"><h2>تقارير الإدارة</h2><div class="row"><label>النوع<select onchange="rpK=this.value;render()">${Object.entries(PK).map(e=>`<option value="${e[0]}" ${rpK===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select></label><button class="a s" onclick="print()">طباعة</button></div>
+ return ttl()+`<div class="card"><h2>تقارير الإدارة</h2><div class="row">${rpSel()}<label>النوع<select onchange="rpK=this.value;render()">${Object.entries(PK).map(e=>`<option value="${e[0]}" ${rpK===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select></label><button class="a s" onclick="print()">طباعة</button></div>
  <div class="kpi"><div>عدد ${PK[k]}<b>${rows.length}</b></div><div>استلموا / دفعوا<b>${rows.filter(r=>r.py).length}</b></div><div>إجمالي الدفعات<b>${f(T.py)}</b></div><div>إجمالي الفواتير<b>${f(T.iv)}</b></div><div>${k==='sup'?'أوامر الشراء':'المستخلصات (صافي)'}<b>${f(k==='sup'?T.po:T.ct)}</b></div><div>الرصيد المستحق<b>${f(T.bal)}</b></div></div></div>
  <div class="card scroll"><table><tr><th>الطرف</th><th>القسم</th><th>${k==='sup'?'أوامر الشراء':'المستخلصات'}</th><th>الفواتير</th><th>الدفعات</th><th>الرصيد</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.dept)}</td><td class="n">${f(k==='sup'?r.po:r.ct)}</td><td class="n">${f(r.iv)}</td><td class="n">${f(r.py)}</td><td class="n">${f(r.bal)}</td></tr>`).join('')||'<tr><td colspan="6">لا توجد أطراف</td></tr>'}</table></div>
  <div class="card"><h2>الدفعات حسب القسم</h2>${dp.length?bars(dp.sort((a,b)=>b[1]-a[1]))+`<div class="note">الأعلى ${esc(dp[0][0])} ${f(Math.max(...vs))} | الأقل ${f(Math.min(...vs))} | المتوسط ${f(vs.reduce((a,b)=>a+b,0)/vs.length)}</div>`:'<div class="note">لا توجد بيانات</div>'}<div class="note">القسم بيتحدد للطرف من تبويب الإعدادات.</div></div>`}
+// ---- تقارير الإدارة: باقي التقارير
+function rep(){if(rpR==='parties')return repParties();return ttl()+rpBody()}
+function rpHead2(){return `<div class="card noprint"><h2>تقارير الإدارة</h2><div class="row">${rpSel()}<button class="a s" onclick="print()">طباعة</button></div></div>`}
+const rpTbl=(head,rows,foot)=>`<div class="card scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows||`<tr><td colspan="${head.length}">لا توجد بيانات</td></tr>`}${foot?`<tr class="tot">${foot.map(h=>`<td${typeof h==='number'?` class="n"`:''}>${typeof h==='number'?f(h):h}</td>`).join('')}</tr>`:''}</table></div>`;
+function anBal(kind){const m={};JE().forEach(j=>j.lines.forEach(l=>{const a=D.acc.find(x=>x.code===l.acc);if(!a||a.an!==kind)return;const k=l.party||'(بدون طرف)';const x=m[k]=m[k]||{dr:0,cr:0};x.dr+=+l.dr||0;x.cr+=+l.cr||0}));return Object.entries(m).map(([k,x])=>({n:k,dr:r2(x.dr),cr:r2(x.cr),bal:r2(x.dr-x.cr)})).sort((a,b)=>Math.abs(b.bal)-Math.abs(a.bal))}
+function rpBody(){const b=balances();
+ if(rpR==='adv'||rpR==='cust'){const rows=anBal(rpR).map(r=>`<tr><td>${esc(r.n)}</td><td class="n">${f(r.dr)}</td><td class="n">${f(r.cr)}</td><td class="n">${f(r.bal)}</td></tr>`).join('');
+  const t=anBal(rpR).reduce((s,r)=>({dr:s.dr+r.dr,cr:s.cr+r.cr,bal:s.bal+r.bal}),{dr:0,cr:0,bal:0});
+  return rpHead2()+rpTbl(['الطرف','متحصل/مدفوع (مدين)','مسدد (دائن)','الرصيد'],rows,['الإجمالي',t.dr,t.cr,t.bal])+`<div class="note">الرصيد = مدين ناقص دائن على الحسابات المعلمة ${AN[rpR]} في دليل الحسابات.</div>`}
+ if(rpR==='pl'){let tr=0,te=0;const rr=[],ee=[];D.acc.filter(a=>!a.grp).forEach(a=>{const v=net(a,b[a.code]);if(a.type==='R'&&r2(v)){rr.push([a.code,a.name,r2(v)]);tr+=v}if(a.type==='X'&&r2(v)){ee.push([a.code,a.name,r2(v)]);te+=v}});
+  return rpHead2()+`<div class="kpi card"><div>إجمالي الإيرادات<b>${f(tr)}</b></div><div>إجمالي المصروفات والتكاليف<b>${f(te)}</b></div><div>صافي الربح (الخسارة)<b>${f(tr-te)}</b></div></div>`
+  +rpTbl(['الكود','حساب الإيراد','المبلغ'],rr.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td class="n">${f(r[2])}</td></tr>`).join(''),['','إجمالي الإيرادات',r2(tr)])
+  +rpTbl(['الكود','حساب المصروف/التكلفة','المبلغ'],ee.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td class="n">${f(r[2])}</td></tr>`).join(''),['','إجمالي المصروفات',r2(te)])}
+ if(rpR==='fa'){const rows=D.fa.map(a=>{const d=depv(a,faY);return `<tr><td>${esc(a.name)}</td><td>${FAC[a.cls][0]}</td><td>${a.date}</td><td class="n">${f(a.cost)}</td><td class="n">${f(d.acc)}</td><td class="n">${f(a.cost-d.acc)}</td></tr>`}).join('');
+  const T=D.fa.reduce((s,a)=>{const d=depv(a,faY);s.c+=a.cost;s.a+=d.acc;return s},{c:0,a:0});
+  return rpHead2()+rpTbl(['الأصل','الفئة','التاريخ','التكلفة','مجمع الإهلاك حتى '+faY,'القيمة الدفترية'],rows,['','','الإجمالي',r2(T.c),r2(T.a),r2(T.c-T.a)])+`<div class="note">الإهلاك محسوب حسب نسب الفئات في تبويب أصول وإهلاك (سنة ${faY}).</div>`}
+ if(rpR==='sales'||rpR==='purch'){const t=rpR==='sales'?'S':'P';const L=D.inv.filter(d=>!d.cancelled&&d.type===t);
+  const rows=L.map(d=>`<tr><td>${d.no}</td><td>${d.date}</td><td>${esc(d.party)}</td><td class="n">${f(d.net)}</td><td class="n">${f(d.vat)}</td><td class="n">${f(d.whtAmt)}</td><td class="n">${f(d.total)}</td></tr>`).join('');
+  const T=L.reduce((s,d)=>{s.n+=d.net;s.v+=d.vat;s.w+=d.whtAmt;s.t+=d.total;return s},{n:0,v:0,w:0,t:0});
+  return rpHead2()+`<div class="kpi card"><div>عدد الفواتير<b>${L.length}</b></div><div>الصافي<b>${f(T.n)}</b></div><div>الضريبة<b>${f(T.v)}</b></div><div>الإجمالي<b>${f(T.t)}</b></div></div>`
+  +rpTbl(['رقم','التاريخ','الطرف','الصافي','ق.مضافة','خصم وتحصيل','الإجمالي'],rows,['','','الإجمالي',r2(T.n),r2(T.v),r2(T.w),r2(T.t)])}
+ if(rpR==='stock'){const st=stock();const rows=D.it.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.unit||'')}</td><td class="n">${f(st[i.id].qty)}</td><td class="n">${f(+i.min||0)}</td><td class="n">${f(st[i.id].avg)}</td><td class="n">${f(st[i.id].qty*st[i.id].avg)}</td><td>${st[i.id].qty<=(+i.min||0)?'<span class="bad">تحت الحد الأدنى</span>':''}</td></tr>`).join('');
+  const tv=D.it.reduce((s,i)=>s+st[i.id].qty*st[i.id].avg,0);
+  return rpHead2()+rpTbl(['الصنف','الوحدة','الكمية','الحد الأدنى','متوسط التكلفة','القيمة',''],rows,['','','','','الإجمالي',r2(tv),''])}
+ if(rpR==='costs'){const by={};D.acc.filter(a=>!a.grp&&a.type==='X').forEach(a=>{const v=net(a,b[a.code]);if(r2(v))by[a.code]={n:a.name,an:a.an,v:r2(v)}});
+  const L=Object.entries(by).sort((x,y)=>y[1].v-x[1].v);const t=L.reduce((s,x)=>s+x[1].v,0);
+  const rows=L.map(([c,x])=>`<tr><td>${c}</td><td>${esc(x.n)}</td><td>${AN[x.an]||''}</td><td class="n">${f(x.v)}</td><td class="n">${t?r2(x.v/t*100):0}%</td></tr>`).join('');
+  return rpHead2()+rpTbl(['الكود','الحساب','التصنيف','المبلغ','% من الإجمالي'],rows,['','','الإجمالي',r2(t),''])}
+ if(rpR==='contracts'){const rows=D.cc.map(n=>{const c=pocCalc(n);return `<tr><td>${esc(n)}</td><td class="n">${f(c.val)}</td><td class="n">${f(c.est)}</td><td class="n">${f(c.cost)}</td><td class="n">${f(c.pct*100,1)}%</td><td class="n">${f(c.earned)}</td><td class="n">${f(c.billed+c.adj)}</td><td class="n ${c.need<0?'bad':''}">${f(c.need)}</td><td class="n">${c.ret}%</td></tr>`}).join('');
+  return rpHead2()+rpTbl(['العقد/المشروع','قيمة العقد','التكلفة المقدرة','التكلفة الفعلية','% الإنجاز','الإيراد المستحق','المفوتر','فرق الترحيل','محتجز %'],rows)+`<div class="note">نسبة الإنجاز = التكلفة الفعلية / المقدرة. القيم من تبويب عقود المقاولات والإيراد بنسبة الإنجاز.</div>`}
+ if(rpR==='odr'||rpR==='ocr'){const t=rpR==='odr'?'A':'L';const ex=rpR==='odr'?(a=>['1201','1202','1203'].includes(a.code)||['cus','sup','con','cust','adv'].includes(a.an)||a.code.startsWith('11')):(a=>['sup','con','cus'].includes(a.an));
+  const L=D.acc.filter(a=>!a.grp&&a.type===t&&!ex(a)).map(a=>({c:a.code,n:a.name,an:a.an,v:r2(net(a,b[a.code]))})).filter(x=>x.v).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v));
+  const rows=L.map(x=>`<tr><td>${x.c}</td><td>${esc(x.n)}</td><td>${AN[x.an]||''}</td><td class="n">${f(x.v)}</td></tr>`).join('');
+  const tv=r2(L.reduce((s,x)=>s+x.v,0));
+  return rpHead2()+rpTbl(['الكود','الحساب','التصنيف','الرصيد'],rows,['','','الإجمالي',tv])+`<div class="note">${rpR==='odr'?'لا يشمل النقدية والبنك والعملاء والموردين والمقاولين والعهد والسلف والأصول الثابتة — لكل منها تقرير مستقل.':'لا يشمل الموردين والمقاولين والعملاء — لهم تقاريرهم الخاصة.'} الرصيد بالطبيعة الدفترية للحساب.</div>`}
+ if(rpR==='tax'){return rpHead2()+taxsum()+`<div class="note">الأرقام الضريبية هنا استرشادية: محسوبة من القيود والنسب المسجلة في تبويب الضرائب والنسب، ولازم تتراجع مع المحاسب القانوني أو مصلحة الضرائب قبل الاعتماد في أي إقرار. نسبة ضريبة الدمغة على التعاقدات غير مؤكدة ومتروكة يدوية.</div>`}
+ return rpHead2()}
 // ---- ترحيل مرتب وملخص ضرائب
 function taxsum(){const b=balances();const g=c=>{const x=b[c]||{dr:0,cr:0};return x.cr-x.dr};return `<div class="card"><h2>ملخص ضريبي من القيود</h2><table><tr><td>قيمة مضافة مخرجات</td><td class="n">${f(g('2201'))}</td></tr><tr><td>قيمة مضافة مدخلات</td><td class="n">${f(-g('1220'))}</td></tr><tr class="tot"><td>صافي القيمة المضافة المستحقة (سالب = رصيد مدين)</td><td class="n">${f(g('2201')+g('1220'))}</td></tr><tr><td>خصم وتحصيل مستحق التوريد (دائن)</td><td class="n">${f(g('2202'))}</td></tr><tr><td>خصم وتحصيل مخصوم منا (أصل)</td><td class="n">${f(-g('1221'))}</td></tr><tr><td>كسب عمل مستحق</td><td class="n">${f(g('2203'))}</td></tr><tr><td>تأمينات مستحقة</td><td class="n">${f(g('2204'))}</td></tr></table></div>`}
 function postPayroll(){const g=+$('#ps').value,i=Math.min(Math.max(+$('#pi').value,D.tax.siMin),D.tax.siMax);const si=r2(i*D.tax.siEmp/100),er=r2(i*D.tax.siEr/100);const ann=(g-si)*12-D.tax.personal;const tx=r2((ann>0?incTax(ann):0)/12);const name=prompt('اسم الموظف');if(!name)return;const date=prompt('تاريخ القيد (yyyy-mm-dd)',new Date().toISOString().slice(0,10));if(!date)return;
@@ -615,4 +654,4 @@ function dyReset(){dy.cc='';dy.party='';dy.accs=[];render()}
 function dyExcel(){const R=window._dyR;if(!R)return;const rows=[R.head,...R.rows,...(R.foot||[])];const x=`<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#DDE7F3" ss:Pattern="Solid"/></Style></Styles>${xs(R.title,rows)}</Workbook>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/vnd.ms-excel'}));a.download='report-'+dy.rep+'-'+new Date().toISOString().slice(0,10)+'.xls';a.click()}
 </script>
 </body>
-</html>
+ </html>

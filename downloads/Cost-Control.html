@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كوست كنترول — إدارة التكاليف</title>
+<style>
+:root{
+  --nav:#0e2b4a;--nav2:#12395f;--teal:#0f766e;--gold:#c08a2e;
+  --bg:#eef2f7;--card:#ffffff;--line:#d6dee9;--txt:#1e2a38;--mut:#6a7787;
+  --red:#c0392b;--green:#1e8449;--amber:#b9770e;--blue:#1f5fa8;--purple:#6d4aa8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;font-size:14px;line-height:1.55}
+h1,h2,h3,h4{margin:0}
+button{font-family:inherit}
+.topbar{background:linear-gradient(100deg,var(--nav) 0%,var(--nav2) 55%,var(--teal) 100%);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 3px 12px rgba(14,43,74,.25);position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.5px;font-size:15px;color:#ffe6b0}
+.brand h1{font-size:19px;font-weight:700;letter-spacing:.2px}
+.brand .sub{font-size:12px;opacity:.85;margin-top:2px}
+.topbtns{display:flex;align-items:center;gap:8px}
+.ver{font-size:11.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:4px 9px;border-radius:20px;opacity:.95}
+.tabs{display:flex;gap:6px;overflow-x:auto;background:#fff;padding:9px 16px;border-bottom:1px solid var(--line);position:sticky;top:68px;z-index:35;box-shadow:0 2px 6px rgba(14,43,74,.06)}
+.tabs button{border:1px solid var(--line);background:#f7f9fc;color:var(--txt);padding:8px 13px;border-radius:10px;cursor:pointer;font-size:13px;white-space:nowrap;transition:.15s;font-weight:600}
+.tabs button:hover{background:#eaf1fa;border-color:#b9cde6}
+.tabs button.active{background:var(--nav);color:#fff;border-color:var(--nav);box-shadow:0 2px 8px rgba(14,43,74,.28)}
+.tabs button.active::after{content:""}
+.wrap{padding:16px 18px 60px;max-width:1500px;margin:0 auto}
+.tab{display:none}
+.tab.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:.35}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(16,38,64,.06)}
+.card>h3{font-size:15px;color:var(--nav);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card>h3 .hint{font-size:11.5px;color:var(--mut);font-weight:400}
+.card>h3::before{content:"";width:4px;height:16px;border-radius:3px;background:var(--gold);display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px 12px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:12px;color:var(--mut);font-weight:600}
+.fld input,.fld select,.fld textarea{border:1px solid #c9d4e2;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;background:#fcfdff;color:var(--txt);width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid #a9c8ee;border-color:#7fa8d8;background:#fff}
+.fld .calc{background:#eef6f4;border:1px dashed #9ec9c1;border-radius:8px;padding:7px 9px;font-size:13px;color:#0b5c55;font-weight:700;min-height:34px;display:flex;align-items:center}
+.fld.wide{grid-column:span 2}
+.fld.act{flex-direction:row;gap:8px;align-items:center;justify-content:flex-start;padding-top:16px}
+.btn{border:1px solid transparent;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--nav);color:#fff}
+.btn.primary:hover{background:#123a63}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.teal:hover{background:#0c655e}
+.btn.gold{background:var(--gold);color:#fff}
+.btn.ghost{background:#f2f5fa;color:var(--nav);border-color:var(--line)}
+.btn.ghost:hover{background:#e6edf7}
+.btn.danger{background:#fdecea;color:var(--red);border-color:#f5c6c0}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:10px}
+.toolbar .fld{min-width:170px}
+.toolbar .spacer{flex:1}
+.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:#fff}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+table.tbl th{background:var(--nav);color:#fff;font-weight:600;padding:8px 9px;text-align:right;white-space:nowrap;position:sticky;top:0;z-index:2;font-size:12px}
+table.tbl td{padding:7px 9px;border-bottom:1px solid #e8edf4;vertical-align:middle}
+table.tbl tbody tr:nth-child(even){background:#f8fafd}
+table.tbl tbody tr:hover{background:#eef5ff}
+table.tbl td.num,table.tbl th.num{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.tbl td:last-child{white-space:nowrap}
+table.tbl td.nw{white-space:nowrap}
+#tBoq{min-width:1240px}
+#tCosts{min-width:1120px}
+#tCommits{min-width:1280px}
+#tProjects{min-width:1160px}
+#tVar,#tEv{min-width:1000px}
+table.tbl tfoot td{background:#e9eff7;font-weight:700;border-top:2px solid #c3d2e4;padding:8px 9px}
+table.tbl tr.tot td{background:#e9eff7;font-weight:700}
+table.tbl tr.sub td{background:#f3f7fb;font-weight:600;color:var(--nav)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;box-shadow:0 1px 3px rgba(16,38,64,.05);border-right:4px solid var(--blue)}
+.kpi .t{font-size:11.5px;color:var(--mut);font-weight:600;margin-bottom:3px}
+.kpi .v{font-size:19px;font-weight:800;color:var(--nav);letter-spacing:.2px;direction:ltr;text-align:right}
+.kpi .s{font-size:11px;color:var(--mut);margin-top:2px}
+.kpi.g{border-right-color:var(--green)} .kpi.r{border-right-color:var(--red)} .kpi.a{border-right-color:var(--amber)}
+.kpi.t{border-right-color:var(--teal)} .kpi.p{border-right-color:var(--purple)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700}
+.badge.g{background:#e6f6ec;color:var(--green);border:1px solid #bfe6cd}
+.badge.r{background:#fdecea;color:var(--red);border:1px solid #f5c6c0}
+.badge.a{background:#fdf3e0;color:var(--amber);border:1px solid #f2ddb4}
+.badge.b{background:#e8f0fb;color:var(--blue);border:1px solid #c3d8f5}
+.muted{color:var(--mut);font-size:12px}
+.pos{color:var(--green);font-weight:700}
+.neg{color:var(--red);font-weight:700}
+.empty{padding:26px;text-align:center;color:var(--mut);font-size:13px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:980px){.charts{grid-template-columns:1fr}}
+.chartbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.chartbox h4{font-size:13px;color:var(--nav);margin-bottom:6px}
+.chartbox svg{width:100%;height:auto;display:block}
+.pbar{height:9px;border-radius:6px;background:#e6ecf5;overflow:hidden;min-width:70px}
+.pbar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),#22a89c)}
+.note{background:#f5f9ff;border:1px solid #d7e5f7;border-right:4px solid var(--blue);border-radius:9px;padding:9px 12px;font-size:12.5px;color:#28486e;margin:10px 0}
+.note.warn{background:#fff8ec;border-color:#f2e0be;border-right-color:var(--amber);color:#7a5209}
+.modal-back{position:fixed;inset:0;background:rgba(12,28,48,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:14px;max-width:520px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.28);overflow:hidden}
+.modal .mh{background:var(--nav);color:#fff;padding:11px 16px;font-weight:700;font-size:14px}
+.modal .mb{padding:14px 16px}
+.modal .mf{padding:10px 16px;background:#f6f8fc;display:flex;gap:8px;justify-content:flex-start}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#123a63;color:#fff;padding:9px 18px;border-radius:24px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast.show{opacity:1}
+.print-only{display:none}
+.print-head{display:none}
+@media print{
+  @page{size:A4;margin:11mm}
+  body{background:#fff;font-size:11px}
+  .no-print,.tabs,.topbar,.toolbar,.btn,.modal-back,#toast{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .tab{display:none!important}
+  .tab.active{display:block!important}
+  body.printing .wrap{display:none!important}
+  .card{box-shadow:none;border:1px solid #9aa7b6;border-radius:6px;padding:8px;margin-bottom:8px;break-inside:avoid}
+  .print-head{display:block;border-bottom:2.5px solid var(--nav);margin-bottom:8px;padding-bottom:6px}
+  .print-head .ph1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .print-head h2{font-size:15px;color:var(--nav)}
+  .print-head .ph2{font-size:11px;color:#333;text-align:left}
+  .print-head .pht{font-size:13px;font-weight:800;margin-top:6px;color:#0b3a63;background:#eef3f9;padding:5px 9px;border-radius:5px}
+  body.printing #printArea{display:block!important}
+  #printArea .card{border:none;padding:0}
+  table.tbl{font-size:10px;min-width:0!important}
+  table.tbl th{background:#e3eaf3!important;color:#0b2340!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-bottom:1.5px solid #7d90a6}
+  table.tbl td{border-bottom:1px solid #cfd8e3;padding:4px 5px}
+  table.tbl tbody tr:nth-child(even){background:#f6f8fb!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .z{display:none!important}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+  .kpi{border:1px solid #b7c3d2;break-inside:avoid}
+  .kpi .v{font-size:14px}
+  .charts{grid-template-columns:1fr 1fr}
+  .chartbox{border:1px solid #b7c3d2;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="topbar no-print">
+  <div class="brand">
+    <div class="logo">CC</div>
+    <div>
+      <h1>كوست كنترول — إدارة التكاليف</h1>
+      <div class="sub" id="brandSub">برنامج مستقل لإدارة تكاليف المشاريع والمقايسات</div>
+    </div>
+  </div>
+  <div class="topbtns">
+    <button class="btn ghost sm" onclick="backup()">⬇ نسخة احتياطية</button>
+    <span class="ver" id="verLbl">إصدار 1-0</span>
+  </div>
+</div>
+
+<nav class="tabs no-print" id="tabs">
+  <button class="active" data-tab="projects" onclick="go('projects')">١. المشاريع ومراكز التكلفة</button>
+  <button data-tab="boq" onclick="go('boq')">٢. المقايسة والميزانية</button>
+  <button data-tab="costs" onclick="go('costs')">٣. التكاليف الفعلية</button>
+  <button data-tab="commits" onclick="go('commits')">٤. الالتزامات</button>
+  <button data-tab="variance" onclick="go('variance')">٥. الانحراف</button>
+  <button data-tab="ev" onclick="go('ev')">٦. الإنجاز والقيمة المكتسبة</button>
+  <button data-tab="reports" onclick="go('reports')">٧. التقارير والداشبورد</button>
+  <button data-tab="settings" onclick="go('settings')">⚙ الإعدادات</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ 1. المشاريع ============ -->
+<section class="tab active" id="tab-projects">
+  <div class="card">
+    <h3>المشاريع <span class="hint">بيانات المشروع وقيمة العقد ومدة التنفيذ</span></h3>
+    <form id="fProj" class="grid" onsubmit="return saveProj(event)">
+      <input type="hidden" id="p_id">
+      <div class="fld"><label>كود المشروع</label><input id="p_code" placeholder="P-01"></div>
+      <div class="fld wide"><label>اسم المشروع *</label><input id="p_name" required placeholder="مثال: برج سكني — العاصمة الإدارية"></div>
+      <div class="fld"><label>العميل</label><input id="p_client" placeholder="اسم العميل"></div>
+      <div class="fld"><label>قيمة العقد</label><input id="p_value" type="number" step="0.01" min="0" placeholder="0"></div>
+      <div class="fld"><label>تاريخ البداية</label><input id="p_start" type="date"></div>
+      <div class="fld"><label>تاريخ النهاية</label><input id="p_end" type="date"></div>
+      <div class="fld"><label>نسبة الإنجاز المخططة %</label><input id="p_plan" type="number" step="0.1" min="0" max="100" placeholder="تلقائي من التواريخ"></div>
+      <div class="fld"><label>الحالة</label><select id="p_status"><option>جاري</option><option>متوقف</option><option>منتهي</option></select></div>
+      <div class="fld"><label>الموقع</label><input id="p_loc" placeholder="المدينة / الحي"></div>
+      <div class="fld wide"><label>ملاحظات</label><input id="p_note"></div>
+      <div class="fld act"><button class="btn primary" type="submit">حفظ المشروع</button><button class="btn ghost" type="button" onclick="resetProj()">جديد</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h3>المشاريع المسجلة</h3>
+    <div class="tblwrap"><table class="tbl" id="tProjects"></table></div>
+  </div>
+  <div class="card">
+    <h3>مراكز التكلفة <span class="hint">مركز لكل نشاط أو مشروع، التكاليف بتتحمل عليه</span></h3>
+    <form id="fCenter" class="grid" onsubmit="return saveCenter(event)">
+      <input type="hidden" id="ct_id">
+      <div class="fld"><label>كود المركز</label><input id="ct_code" placeholder="CC-01"></div>
+      <div class="fld wide"><label>اسم مركز التكلفة *</label><input id="ct_name" required placeholder="مثال: أعمال الخرسانة — مشروع أ"></div>
+      <div class="fld"><label>المشروع</label><select id="ct_pid"></select></div>
+      <div class="fld"><label>النوع</label><select id="ct_type"><option>مباشر</option><option>غير مباشر</option></select></div>
+      <div class="fld wide"><label>ملاحظات</label><input id="ct_note"></div>
+      <div class="fld act"><button class="btn primary" type="submit">حفظ المركز</button><button class="btn ghost" type="button" onclick="resetCenter()">جديد</button></div>
+    </form>
+    <div class="tblwrap" style="margin-top:12px"><table class="tbl" id="tCenters"></table></div>
+  </div>
+</section>
+
+<!-- ============ 2. المقايسة ============ -->
+<section class="tab" id="tab-boq">
+  <div class="card">
+    <h3>بنود المقايسة والميزانية المخططة <span class="hint">الميزانية = الكمية × تكلفة الوحدة المخططة</span></h3>
+    <form id="fBoq" class="grid" onsubmit="return saveBoq(event)">
+      <input type="hidden" id="b_id">
+      <div class="fld"><label>المشروع *</label><select id="b_pid" required onchange="onBoqPidChange()"></select></div>
+      <div class="fld"><label>كود البند</label><input id="b_code" placeholder="1-01"></div>
+      <div class="fld wide"><label>وصف البند *</label><input id="b_desc" required placeholder="مثال: خرسانة مسلحة للأسقف"></div>
+      <div class="fld"><label>الوحدة</label><input id="b_unit" placeholder="متر مكعب / متر مربع / طن / مقطوع"></div>
+      <div class="fld"><label>الكمية</label><input id="b_qty" type="number" step="0.001" min="0" value="0"></div>
+      <div class="fld"><label>سعر الوحدة للعميل</label><input id="b_price" type="number" step="0.01" min="0" value="0" oninput="calcBoqForm()"></div>
+      <div class="fld"><label>تكلفة الوحدة المخططة</label><input id="b_ucost" type="number" step="0.01" min="0" value="0" oninput="calcBoqForm()"></div>
+      <div class="fld"><label>الميزانية المخططة</label><div class="calc" id="b_budget">0.00</div></div>
+      <div class="fld"><label>قيمة البند للعميل</label><div class="calc" id="b_value">0.00</div></div>
+      <div class="fld"><label>الكمية المنفذة</label><input id="b_done" type="number" step="0.001" min="0" value="0"></div>
+      <div class="fld wide"><label>ملاحظات</label><input id="b_note"></div>
+      <div class="fld act"><button class="btn primary" type="submit">حفظ البند</button><button class="btn ghost" type="button" onclick="resetBoq()">جديد</button></div>
+    </form>
+  </div>
+  <div class="kpis" id="boqKpis"></div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="fld"><label>فلتر المشروع</label><select id="fBoqProj" onchange="renderBoq()"></select></div>
+      <div class="fld"><label>بحث بالاسم أو الكود</label><input id="fBoqQ" oninput="renderBoq()" placeholder="اكتب اسم البند..."></div>
+    </div>
+    <div class="tblwrap"><table class="tbl" id="tBoq"></table></div>
+  </div>
+</section>
+
+<!-- ============ 3. التكاليف ============ -->
+<section class="tab" id="tab-costs">
+  <div class="card">
+    <h3>تسجيل تكلفة فعلية <span class="hint">مواد / عمالة / مقاولين باطن / معدات / مصاريف عامة</span></h3>
+    <form id="fCost" class="grid" onsubmit="return saveCost(event)">
+      <input type="hidden" id="cs_id">
+      <div class="fld"><label>التاريخ</label><input id="cs_date" type="date"></div>
+      <div class="fld"><label>المشروع *</label><select id="cs_pid" required onchange="onCostPidChange()"></select></div>
+      <div class="fld"><label>مركز التكلفة</label><select id="cs_center"></select></div>
+      <div class="fld"><label>بند المقايسة</label><select id="cs_boq"></select></div>
+      <div class="fld"><label>نوع التكلفة</label><select id="cs_type"></select></div>
+      <div class="fld wide"><label>البيان *</label><input id="cs_desc" required placeholder="مثال: توريد حديد تسليح دفعة ٢"></div>
+      <div class="fld"><label>المورد / الجهة</label><input id="cs_party" placeholder="اسم المورد أو المقاول"></div>
+      <div class="fld"><label>الكمية</label><input id="cs_qty" type="number" step="0.001" min="0" placeholder="0"></div>
+      <div class="fld"><label>الوحدة</label><input id="cs_unit" placeholder="طن / متر مكعب"></div>
+      <div class="fld"><label>القيمة *</label><input id="cs_amount" type="number" step="0.01" min="0" required placeholder="0"></div>
+      <div class="fld"><label>رقم المستند</label><input id="cs_inv" placeholder="فاتورة / إذن صرف"></div>
+      <div class="fld wide"><label>ملاحظات</label><input id="cs_note"></div>
+      <div class="fld act"><button class="btn primary" type="submit">حفظ التكلفة</button><button class="btn ghost" type="button" onclick="resetCost()">جديد</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="fld"><label>المشروع</label><select id="fCostsProj" onchange="renderCosts()"></select></div>
+      <div class="fld"><label>النوع</label><select id="fCostsType" onchange="renderCosts()"></select></div>
+      <div class="fld"><label>بحث بالاسم / البيان</label><input id="fCostsQ" oninput="renderCosts()" placeholder="اكتب اسم المورد أو البيان..."></div>
+      <div class="spacer"></div>
+      <div class="fld"><button class="btn ghost" type="button" onclick="exportTable('tCosts','التكاليف-الفعلية')">⬇ Excel</button></div>
+    </div>
+    <div id="costTotals" class="kpis"></div>
+    <div class="tblwrap"><table class="tbl" id="tCosts"></table></div>
+  </div>
+</section>
+
+<!-- ============ 4. الالتزامات ============ -->
+<section class="tab" id="tab-commits">
+  <div class="card">
+    <h3>الالتزامات (أوامر شراء / عقود مقاولين / تعهدات) <span class="hint">المتبقي منها هو الالتزام القائم اللي لسه ما اتصرفش</span></h3>
+    <form id="fCommit" class="grid" onsubmit="return saveCommit(event)">
+      <input type="hidden" id="cm_id">
+      <div class="fld"><label>التاريخ</label><input id="cm_date" type="date"></div>
+      <div class="fld"><label>المشروع *</label><select id="cm_pid" required onchange="onCommitPidChange()"></select></div>
+      <div class="fld"><label>مركز التكلفة</label><select id="cm_center"></select></div>
+      <div class="fld"><label>بند المقايسة</label><select id="cm_boq"></select></div>
+      <div class="fld"><label>نوع الالتزام</label><select id="cm_type"></select></div>
+      <div class="fld wide"><label>البيان *</label><input id="cm_desc" required placeholder="مثال: عقد توريد حديد ١٥٠ طن"></div>
+      <div class="fld"><label>الجهة / المقاول</label><input id="cm_party"></div>
+      <div class="fld"><label>قيمة الالتزام *</label><input id="cm_amount" type="number" step="0.01" min="0" required placeholder="0"></div>
+      <div class="fld"><label>المصروف منه</label><input id="cm_paid" type="number" step="0.01" min="0" value="0"></div>
+      <div class="fld"><label>تاريخ الاستحقاق</label><input id="cm_due" type="date"></div>
+      <div class="fld"><label>الحالة</label><select id="cm_status"><option>قائم</option><option>مقفل</option></select></div>
+      <div class="fld wide"><label>ملاحظات</label><input id="cm_note"></div>
+      <div class="fld act"><button class="btn primary" type="submit">حفظ الالتزام</button><button class="btn ghost" type="button" onclick="resetCommit()">جديد</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="fld"><label>المشروع</label><select id="fCommitsProj" onchange="renderCommits()"></select></div>
+      <div class="fld"><label>الحالة</label><select id="fCommitsStatus" onchange="renderCommits()"><option value="">الكل</option><option>قائم</option><option>مقفل</option></select></div>
+      <div class="fld"><label>بحث بالاسم / البيان</label><input id="fCommitsQ" oninput="renderCommits()" placeholder="اكتب اسم الجهة..."></div>
+      <div class="spacer"></div>
+      <div class="fld"><button class="btn ghost" type="button" onclick="exportTable('tCommits','الالتزامات')">⬇ Excel</button></div>
+    </div>
+    <div id="commitTotals" class="kpis"></div>
+    <div class="tblwrap"><table class="tbl" id="tCommits"></table></div>
+  </div>
+</section>
+
+<!-- ============ 5. الانحراف ============ -->
+<section class="tab" id="tab-variance">
+  <div class="card">
+    <div class="toolbar">
+      <div class="fld"><label>المشروع</label><select id="fVarProj" onchange="renderVariance()"></select></div>
+      <div class="spacer"></div>
+      <div class="fld"><button class="btn ghost" type="button" onclick="printReport('variance')">🖨 طباعة</button></div>
+    </div>
+    <div id="varKpis" class="kpis"></div>
+    <div class="note">التكلفة المتوقعة للبند = الفعلي + الالتزام القائم. الانحراف = الميزانية المخططة − التكلفة المتوقعة. الانحراف بالسالب معناه تجاوز في الميزانية.</div>
+    <div class="tblwrap"><table class="tbl" id="tVar"></table></div>
+  </div>
+</section>
+
+<!-- ============ 6. الإنجاز ============ -->
+<section class="tab" id="tab-ev">
+  <div class="card">
+    <div class="toolbar">
+      <div class="fld"><label>المشروع</label><select id="fEvProj" onchange="renderEv()"></select></div>
+      <div class="spacer"></div>
+      <div class="fld"><button class="btn ghost" type="button" onclick="printReport('ev')">🖨 طباعة</button></div>
+    </div>
+    <div id="evKpis" class="kpis"></div>
+    <div class="note">
+      <b>القيمة المكتسبة (EV)</b> = نسبة الإنجاز × الميزانية المخططة (BAC). <b>التكلفة الفعلية (AC)</b> = مجموع التكاليف المسجلة.
+      <b>المخطط (PV)</b> = النسبة المخططة × BAC (المخططة بتتحسب من تواريخ المشروع، أو من النسبة اللي تكتبها في بيانات المشروع).
+      <b>مؤشر أداء التكلفة CPI</b> = EV ÷ AC (أقل من ١ = صرف أكتر من الإنجاز). <b>مؤشر الجدول SPI</b> = EV ÷ PV (أقل من ١ = تأخير).
+      <b>المتوقع لتكملة المشروع (ETC)</b> = التكلفة المتوقعة عند الإنجاز (EAC) − AC، و EAC = BAC ÷ CPI.
+    </div>
+    <div class="tblwrap"><table class="tbl" id="tEv"></table></div>
+  </div>
+</section>
+
+<!-- ============ 7. التقارير ============ -->
+<section class="tab" id="tab-reports">
+  <div class="card">
+    <div id="dashHead" class="print-head"></div>
+    <h3>الداشبورد <span class="hint">نظرة سريعة على كل المشاريع</span></h3>
+    <div id="dashKpis" class="kpis"></div>
+    <div class="charts">
+      <div class="chartbox"><h4>المخطط / الفعلي / الالتزام القائم لكل مشروع</h4><div id="chBar"></div></div>
+      <div class="chartbox"><h4>توزيع التكاليف الفعلية حسب النوع</h4><div id="chDonut"></div></div>
+      <div class="chartbox"><h4>الإنجاز لكل مشروع</h4><div id="chProgress"></div></div>
+      <div class="chartbox"><h4>منحنى التكلفة التراكمي (فعلي مقابل مخطط) — <span id="chSLbl"></span></h4><div id="chS"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>التقارير <span class="hint">اختر التقرير واطبعه أو صدّره لإكسل</span></h3>
+    <div class="toolbar">
+      <div class="fld"><label>التقرير</label><select id="repType" onchange="renderReport()">
+        <option value="summary">ملخص المشاريع (مخطط / فعلي / التزام / متوقع)</option>
+        <option value="variance">الانحراف لكل بند</option>
+        <option value="types">التكاليف حسب النوع</option>
+        <option value="centers">التكاليف حسب مركز التكلفة</option>
+        <option value="commits">الالتزامات القائمة</option>
+        <option value="ev">القيمة المكتسبة والإنجاز</option>
+        <option value="detail">تفصيل التكاليف</option>
+      </select></div>
+      <div class="fld"><label>المشروع</label><select id="repProj" onchange="renderReport()"></select></div>
+      <div class="fld"><label>من تاريخ</label><input id="repFrom" type="date" onchange="renderReport()"></div>
+      <div class="fld"><label>إلى تاريخ</label><input id="repTo" type="date" onchange="renderReport()"></div>
+      <div class="spacer"></div>
+      <div class="fld" style="flex-direction:row;gap:8px"><button class="btn primary" type="button" onclick="renderReport()">عرض</button><button class="btn ghost" type="button" onclick="printReport('current')">🖨 طباعة</button><button class="btn ghost" type="button" onclick="exportReport()">⬇ Excel</button></div>
+    </div>
+    <div id="repOut"></div>
+  </div>
+</section>
+
+<!-- ============ 8. الإعدادات ============ -->
+<section class="tab" id="tab-settings">
+  <div class="card">
+    <h3>بيانات البرنامج</h3>
+    <div class="grid">
+      <div class="fld wide"><label>اسم الشركة (يظهر في الطباعة)</label><input id="s_company" onchange="saveSettings()"></div>
+      <div class="fld wide"><label>سطر المدير / التوقيع</label><input id="s_manager" onchange="saveSettings()"></div>
+      <div class="fld"><label>العملة</label><input id="s_currency" onchange="saveSettings()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>النسخ الاحتياطي والبيانات</h3>
+    <div class="toolbar">
+      <button class="btn teal" type="button" onclick="backup()">⬇ تنزيل نسخة احتياطية (JSON)</button>
+      <button class="btn ghost" type="button" onclick="document.getElementById('restoreFile').click()">⬆ استعادة من نسخة احتياطية</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(event)">
+      <button class="btn gold" type="button" onclick="loadDemo(true)">بيانات تجريبية</button>
+      <button class="btn danger" type="button" onclick="clearAll()">حذف كل البيانات</button>
+    </div>
+    <div class="note">البيانات بتتحفظ في المتصفح على الجهاز ده لوحده، ومرتبطة بمكان الملف. خد نسخة احتياطية بعد أي إدخال مهم، ولو هتفتح البرنامج على جهاز تاني أو هتنقل الملف لمكان جديد: افتح البرنامج الأول وبعدين استورد النسخة من الزرار اللي فوق.</div>
+    <div id="storeInfo" class="muted"></div>
+  </div>
+  <div class="card">
+    <h3>عن البرنامج</h3>
+    <div class="muted">
+      كوست كنترول — إدارة التكاليف. برنامج مستقل بملف واحد يفتح بالدبل كليك على ويندوز بدون إنترنت وبدون تسطيب.<br>
+      الأقسام: المشاريع ومراكز التكلفة · المقايسة والميزانية · التكاليف الفعلية · الالتزامات · الانحراف · الإنجاز والقيمة المكتسبة · التقارير والداشبورد.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div id="printArea" class="print-only"></div>
+<div id="modalBack" class="modal-back no-print" hidden>
+  <div class="modal">
+    <div class="mh" id="modalTitle">تأكيد</div>
+    <div class="mb" id="modalBody"></div>
+    <div class="mf" id="modalFoot"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ================= الأساسيات ================= */
+var LS_KEY='cc_costcontrol_v1';
+var TYPES=['مواد','عمالة','مقاولين باطن','معدات','مصاريف عامة'];
+var TCOL={'مواد':'#1f5fa8','عمالة':'#0f766e','مقاولين باطن':'#b9770e','معدات':'#6d4aa8','مصاريف عامة':'#7a8699'};
+var DEF_META={company:'شركة ستيفنر للحديد',manager:'مدير الإدارة م. إسلام سماني',currency:'ج.م'};
+
+function blankDB(){return {meta:Object.assign({},DEF_META),projects:[],centers:[],boq:[],costs:[],commits:[]};}
+var DB=blankDB();
+var STORE_OK=true;
+
+function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function n(v){v=parseFloat(v);return isFinite(v)?v:0;}
+function sum(a,f){return a.reduce(function(s,x){return s+n(f(x));},0);}
+function fmt(x,dec){dec=(dec===undefined)?2:dec;x=n(x);return x.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});}
+function fmt0(x){return fmt(x,0);}
+function fmtQ(x){x=n(x);return x.toLocaleString('en-US',{maximumFractionDigits:3});}
+function money(x){return fmt(x,2)+' '+(DB.meta.currency||'ج.م');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function d2(d){if(!d)return '—';var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d;}
+function pct(x){return fmt(x,1)+'%';}
+function unitDisp(u){
+  u=String(u==null?'':u).trim();
+  var m={'م3':'متر مكعب','م³':'متر مكعب','م 3':'متر مكعب','م2':'متر مربع','م²':'متر مربع','م 2':'متر مربع','م.ط':'متر طولي','مط':'متر طولي'};
+  return m[u]||u;
+}
+
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t.__h);t.__h=setTimeout(function(){t.classList.remove('show');},2200);}
+
+function save(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB));STORE_OK=true;}
+  catch(e){STORE_OK=false;toast('مش قادر أحفظ في المتصفح — خد نسخة احتياطية');}
+  updateStoreInfo();
+}
+function load(){
+  try{
+    var s=localStorage.getItem(LS_KEY);
+    if(s){var o=JSON.parse(s);DB=Object.assign(blankDB(),o);DB.meta=Object.assign({},DEF_META,o.meta||{});
+      ['projects','centers','boq','costs','commits'].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[];});}
+  }catch(e){STORE_OK=false;}
+}
+function updateStoreInfo(){
+  var el=$('#storeInfo');if(!el)return;
+  el.textContent='المشاريع: '+DB.projects.length+' · مراكز التكلفة: '+DB.centers.length+' · بنود المقايسة: '+DB.boq.length+' · التكاليف: '+DB.costs.length+' · الالتزامات: '+DB.commits.length+(STORE_OK?' · الحفظ في المتصفح شغال':' · الحفظ في المتصفح مش شغال — خد نسخة احتياطية');
+}
+
+/* ================= التنقل ================= */
+var CURRENT='projects';
+function go(tab){
+  CURRENT=tab;
+  $$('#tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab);});
+  $$('.tab').forEach(function(s){s.classList.toggle('active',s.id==='tab-'+tab);});
+  if(tab==='projects'){renderProjects();renderCenters();}
+  if(tab==='boq'){fillAllSelects();renderBoq();}
+  if(tab==='costs'){fillAllSelects();renderCosts();}
+  if(tab==='commits'){fillAllSelects();renderCommits();}
+  if(tab==='variance'){fillAllSelects();renderVariance();}
+  if(tab==='ev'){fillAllSelects();renderEv();}
+  if(tab==='reports'){fillAllSelects();renderDash();renderReport();}
+  if(tab==='settings'){fillSettings();}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ================= نافذة ================= */
+function modal(title,body,btns){
+  $('#modalTitle').textContent=title;
+  $('#modalBody').innerHTML=body;
+  var f=$('#modalFoot');f.innerHTML='';
+  (btns||[]).forEach(function(b){
+    var el=document.createElement('button');el.type='button';el.className=b.cls||'btn ghost';el.textContent=b.l;
+    el.onclick=function(){if(b.fn){b.fn();}else{closeModal();}};
+    f.appendChild(el);
+  });
+  var c=document.createElement('button');c.type='button';c.className='btn ghost';c.textContent='إلغاء';c.onclick=closeModal;f.appendChild(c);
+  $('#modalBack').hidden=false;
+}
+function closeModal(){$('#modalBack').hidden=true;$('#modalBody').innerHTML='';}
+function ask(title,body,onYes,yesLabel){
+  modal(title,body,[{l:yesLabel||'تأكيد',cls:'btn danger',fn:function(){closeModal();onYes();}}]);
+}
+
+/* ================= أدوات الجداول ================= */
+function renderTable(id,cols,rows,footHTML){
+  var t=document.getElementById(id);if(!t)return;
+  var h='<thead><tr>'+cols.map(function(c){return '<th class="'+(c.cls||'')+'">'+c.h+'</th>';}).join('')+'</tr></thead><tbody>';
+  if(!rows.length){h+='<tr><td colspan="'+cols.length+'"><div class="empty">مفيش بيانات مسجلة</div></td></tr>';}
+  else{rows.forEach(function(r){h+='<tr class="'+(r.__cls||'')+'">'+cols.map(function(c){return '<td class="'+(c.cls||'')+'">'+c.f(r)+'</td>';}).join('')+'</tr>';});}
+  h+='</tbody>';
+  if(footHTML)h+='<tfoot>'+footHTML+'</tfoot>';
+  t.innerHTML=h;
+}
+function setOptions(sel,list,placeholder,keep){
+  if(!sel)return;
+  var cur=(keep!==undefined)?keep:sel.value;
+  var h='';
+  if(placeholder!==null)h+='<option value="">'+esc(placeholder||'— الكل —')+'</option>';
+  list.forEach(function(o){h+='<option value="'+esc(o.v)+'">'+esc(o.t)+'</option>';});
+  sel.innerHTML=h;
+  if(cur&&Array.prototype.some.call(sel.options,function(o){return o.value===cur;}))sel.value=cur;
+}
+function projOptions(){return DB.projects.map(function(p){return {v:p.id,t:(p.code?p.code+' — ':'')+p.name};});}
+function centerOptions(pid){
+  return DB.centers.filter(function(c){return !pid||!c.pid||c.pid===pid;}).map(function(c){return {v:c.id,t:(c.code?c.code+' — ':'')+c.name};});
+}
+function boqOptions(pid){
+  return DB.boq.filter(function(b){return !pid||b.pid===pid;}).map(function(b){return {v:b.id,t:(b.code?b.code+' — ':'')+b.desc};});
+}
+function fillAllSelects(){
+  setOptions($('#ct_pid'),projOptions(),'بدون مشروع (عام)',undefined);
+  setOptions($('#b_pid'),projOptions(),'— اختر المشروع —',undefined);
+  setOptions($('#cs_pid'),projOptions(),'— اختر المشروع —',undefined);
+  setOptions($('#cm_pid'),projOptions(),'— اختر المشروع —',undefined);
+  setOptions($('#fBoqProj'),projOptions(),'كل المشاريع',undefined);
+  setOptions($('#fCostsProj'),projOptions(),'كل المشاريع',undefined);
+  setOptions($('#fCommitsProj'),projOptions(),'كل المشاريع',undefined);
+  setOptions($('#fVarProj'),projOptions(),'كل المشاريع',undefined);
+  setOptions($('#fEvProj'),projOptions(),'كل المشاريع',undefined);
+  setOptions($('#repProj'),projOptions(),'كل المشاريع',undefined);
+  var fcostsType=$('#fCostsType');
+  setOptions(fcostsType,TYPES.map(function(t){return {v:t,t:t};}),'كل الأنواع',undefined);
+  setOptions($('#cs_type'),TYPES.map(function(t){return {v:t,t:t};}),null,undefined);
+  setOptions($('#cm_type'),TYPES.map(function(t){return {v:t,t:t};}),null,undefined);
+  refreshCostSubSelects();
+  refreshCommitSubSelects();
+}
+function refreshCostSubSelects(){
+  setOptions($('#cs_center'),centerOptions($('#cs_pid').value),'بدون مركز',undefined);
+  setOptions($('#cs_boq'),boqOptions($('#cs_pid').value),'غير موزع على بند',undefined);
+}
+function refreshCommitSubSelects(){
+  setOptions($('#cm_center'),centerOptions($('#cm_pid').value),'بدون مركز',undefined);
+  setOptions($('#cm_boq'),boqOptions($('#cm_pid').value),'غير موزع على بند',undefined);
+}
+
+/* ================= الحسابات ================= */
+function P(pid){return DB.projects.find(function(p){return p.id===pid;});}
+function pname(pid){var p=P(pid);return p?p.name:'—';}
+function itemsOf(pid){return DB.boq.filter(function(b){return b.pid===pid;});}
+function itemBudget(b){return n(b.qty)*n(b.ucost);}
+function itemValue(b){return n(b.qty)*n(b.price);}
+function itemDone(b){return n(b.done);}
+function itemPct(b){var q=n(b.qty);return q>0?(itemDone(b)/q*100):0;}
+function openCommitOf(k){if(!k||k.status==='مقفل')return 0;return Math.max(0,n(k.amount)-n(k.paid));}
+function timePct(p){
+  if(!p||!p.start||!p.end)return 0;
+  var s=new Date(p.start+'T00:00:00'),e=new Date(p.end+'T00:00:00'),t=new Date();
+  if(e<=s)return 0;
+  if(t<=s)return 0;
+  if(t>=e)return 100;
+  return (t-s)/(e-s)*100;
+}
+function plannedPct(p){if(p&&p.plan!==''&&p.plan!=null&&isFinite(parseFloat(p.plan)))return n(p.plan);return timePct(p);}
+function itemAgg(pid){
+  var out=itemsOf(pid).map(function(b){
+    var actual=sum(DB.costs.filter(function(c){return c.boqId===b.id;}),function(c){return c.amount;});
+    var open=sum(DB.commits.filter(function(k){return k.boqId===b.id;}),openCommitOf);
+    var budget=itemBudget(b),expected=actual+open;
+    return {b:b,budget:budget,value:itemValue(b),actual:actual,open:open,expected:expected,variance:budget-expected,
+      varPct:budget>0?(budget-expected)/budget*100:0,pct:itemPct(b),ev:budget*itemPct(b)/100};
+  });
+  return out;
+}
+function costsOf(pid){return DB.costs.filter(function(c){return !pid||c.pid===pid;});}
+function projectAgg(pid){
+  var p=P(pid);if(!p)return null;
+  var items=itemAgg(pid);
+  var bac=sum(items,function(x){return x.budget;});
+  var val=sum(items,function(x){return x.value;});
+  var actual=sum(costsOf(pid),function(c){return c.amount;});
+  var open=sum(DB.commits.filter(function(k){return k.pid===pid;}),openCommitOf);
+  var expected=actual+open;
+  var contract=n(p.value)||val;
+  var wsum=sum(items,function(x){return x.value;});
+  var progress=wsum>0?sum(items,function(x){return x.pct*x.value;})/wsum:0;
+  var planned=plannedPct(p);
+  var ev=bac*progress/100,pv=bac*planned/100;
+  var cpi=actual>0?ev/actual:0;
+  var spi=pv>0?ev/pv:0;
+  var eac=cpi>0?bac/cpi:bac;
+  return {p:p,items:items,bac:bac,value:val,contract:contract,actual:actual,open:open,expected:expected,
+    progress:progress,planned:planned,ev:ev,pv:pv,cpi:cpi,spi:spi,eac:eac,etc:eac-actual,vac:bac-eac,
+    cv:ev-actual,sv:ev-pv,variance:bac-expected,varPct:bac>0?(bac-expected)/bac*100:0};
+}
+function allAgg(){
+  var list=DB.projects.map(function(p){return projectAgg(p.id);}).filter(Boolean);
+  var o={bac:0,actual:0,open:0,expected:0,contract:0,ev:0,pv:0,items:0};
+  list.forEach(function(a){o.bac+=a.bac;o.actual+=a.actual;o.open+=a.open;o.expected+=a.expected;o.contract+=a.contract;o.ev+=a.ev;o.pv+=a.pv;});
+  o.cpi=o.actual>0?o.ev/o.actual:0;o.spi=o.pv>0?o.ev/o.pv:0;o.eac=o.cpi>0?o.bac/o.cpi:o.bac;
+  o.variance=o.bac-o.expected;o.progress=o.bac>0?o.ev/o.bac*100:0;
+  return o;
+}
+function byType(pid){
+  var o={};TYPES.forEach(function(t){o[t]=0;});
+  costsOf(pid).forEach(function(c){var t=c.type||'مصاريف عامة';o[t]=(o[t]||0)+n(c.amount);});
+  return o;
+}
+function kpi(t,v,s,cls){return '<div class="kpi '+(cls||'')+'"><div class="t">'+esc(t)+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';}
+
+/* ================= إعدادات ونسخ ================= */
+function fillSettings(){
+  $('#s_company').value=DB.meta.company||'';
+  $('#s_manager').value=DB.meta.manager||'';
+  $('#s_currency').value=DB.meta.currency||'ج.م';
+  $('#brandSub').textContent=(DB.meta.company||'')+(DB.meta.manager?' · '+DB.meta.manager:'');
+  updateStoreInfo();
+}
+function saveSettings(){
+  DB.meta.company=$('#s_company').value.trim();
+  DB.meta.manager=$('#s_manager').value.trim();
+  DB.meta.currency=$('#s_currency').value.trim()||'ج.م';
+  save();fillSettings();renderAll();toast('اتحفظت الإعدادات');
+}
+function download(name,content,mime){
+  var blob=new Blob([content],{type:mime||'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+function backup(){
+  var name='cost-control-backup-'+today()+'.json';
+  download(name,JSON.stringify(DB,null,1),'application/json');
+  toast('اتنزلت النسخة الاحتياطية');
+}
+function restore(ev){
+  var f=ev.target.files&&ev.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      if(!o||!Array.isArray(o.projects))throw new Error('ملف غير صحيح');
+      ask('استعادة نسخة احتياطية','هيتم استبدال البيانات الحالية بالنسخة اللي في الملف. تكمل؟',function(){
+        DB=Object.assign(blankDB(),o);DB.meta=Object.assign({},DEF_META,o.meta||{});
+        ['projects','centers','boq','costs','commits'].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[];});
+        save();renderAll();fillSettings();toast('اترجعت النسخة الاحتياطية');
+      },'استعادة');
+    }catch(e){toast('الملف مش نسخة احتياطية صحيحة');}
+    ev.target.value='';
+  };
+  r.readAsText(f);
+}
+function clearAll(){
+  ask('حذف كل البيانات','هيتم حذف كل المشاريع والتكاليف والالتزامات نهائيًا من الجهاز ده. الأفضل تخد نسخة احتياطية الأول. تكمل؟',function(){
+    DB=blankDB();save();renderAll();fillSettings();toast('اتحذفت كل البيانات');
+  },'حذف نهائي');
+}
+function exportCSV(name,rows){
+  rows=rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);if(/^-?[\d,]+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');return s;});});
+  var csv=rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');}).join('\r\n');
+  download(name+'.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+}
+function tableToRows(id){
+  var t=document.getElementById(id);if(!t)return [];
+  var rows=[];
+  Array.prototype.forEach.call(t.querySelectorAll('tr'),function(tr){
+    if(tr.classList.contains('z'))return;
+    var cells=[];
+    Array.prototype.forEach.call(tr.children,function(td){
+      if(td.querySelector('button'))return;
+      cells.push(td.textContent.trim());
+    });
+    if(cells.length)rows.push(cells);
+  });
+  return rows;
+}
+function exportTable(id,name){var rows=tableToRows(id);if(!rows.length){toast('مفيش بيانات للتصدير');return;}exportCSV(name+'-'+today(),rows);toast('اتصدّر ملف إكسل');}
+
+/* ================= المشاريع ================= */
+function autoCode(prefix,list){
+  var i=list.length+1,code;
+  do{code=prefix+'-'+String(i).padStart(2,'0');i++;}while(list.some(function(x){return x.code===code;}));
+  return code;
+}
+function saveProj(ev){
+  ev.preventDefault();
+  var name=$('#p_name').value.trim();
+  if(!name){toast('اكتب اسم المشروع');return false;}
+  var id=$('#p_id').value;
+  var obj={id:id||uid('p'),code:$('#p_code').value.trim()||autoCode('P',DB.projects),name:name,
+    client:$('#p_client').value.trim(),value:n($('#p_value').value),
+    start:$('#p_start').value,end:$('#p_end').value,
+    plan:$('#p_plan').value===''?null:n($('#p_plan').value),
+    status:$('#p_status').value,loc:$('#p_loc').value.trim(),note:$('#p_note').value.trim()};
+  if(id){var i=DB.projects.findIndex(function(x){return x.id===id;});if(i>=0)DB.projects[i]=obj;else DB.projects.push(obj);}
+  else DB.projects.push(obj);
+  save();resetProj();renderAll();toast(id?'اتعدل المشروع':'اتضاف المشروع');
+  return false;
+}
+function resetProj(){
+  ['p_id','p_code','p_name','p_client','p_value','p_start','p_end','p_plan','p_loc','p_note'].forEach(function(k){$('#'+k).value='';});
+  $('#p_status').value='جاري';
+}
+function editProj(id){
+  var p=P(id);if(!p)return;
+  $('#p_id').value=p.id;$('#p_code').value=p.code||'';$('#p_name').value=p.name||'';
+  $('#p_client').value=p.client||'';$('#p_value').value=p.value||'';
+  $('#p_start').value=p.start||'';$('#p_end').value=p.end||'';
+  $('#p_plan').value=(p.plan==null?'':p.plan);$('#p_status').value=p.status||'جاري';
+  $('#p_loc').value=p.loc||'';$('#p_note').value=p.note||'';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function delProj(id){
+  var p=P(id);if(!p)return;
+  ask('حذف مشروع','هيتم حذف «'+esc(p.name)+'» وكل بنود مقايسته وتكاليفه والتزاماته. تكمل؟',function(){
+    DB.projects=DB.projects.filter(function(x){return x.id!==id;});
+    DB.boq=DB.boq.filter(function(x){return x.pid!==id;});
+    DB.costs=DB.costs.filter(function(x){return x.pid!==id;});
+    DB.commits=DB.commits.filter(function(x){return x.pid!==id;});
+    save();renderAll();toast('اتحذف المشروع');
+  },'حذف');
+}
+function renderProjects(){
+  var rows=DB.projects.map(function(p){
+    var a=projectAgg(p.id)||{};
+    var st=p.status==='منتهي'?'g':(p.status==='متوقف'?'a':'b');
+    return {p:p,a:a,__cls:(a.actual||a.open||a.bac)?'':'z',
+      _st:'<span class="badge '+st+'">'+esc(p.status||'جاري')+'</span>'};
+  });
+  renderTable('tProjects',[
+    {h:'كود',cls:'nw',f:function(r){return esc(r.p.code||'—');}},
+    {h:'اسم المشروع',f:function(r){return '<b>'+esc(r.p.name)+'</b>'+(r.p.loc?'<div class="muted">'+esc(r.p.loc)+'</div>':'');}},
+    {h:'العميل',f:function(r){return esc(r.p.client||'—');}},
+    {h:'قيمة العقد',cls:'num',f:function(r){return fmt(r.a.contract);}},
+    {h:'من',f:function(r){return d2(r.p.start);}},
+    {h:'إلى',f:function(r){return d2(r.p.end);}},
+    {h:'الحالة',f:function(r){return r._st;}},
+    {h:'بنود',cls:'num',f:function(r){return r.a.items.length;}},
+    {h:'الميزانية',cls:'num',f:function(r){return fmt(r.a.bac);}},
+    {h:'الفعلي',cls:'num',f:function(r){return fmt(r.a.actual);}},
+    {h:'الالتزام القائم',cls:'num',f:function(r){return fmt(r.a.open);}},
+    {h:'الإنجاز',cls:'num',f:function(r){return pct(r.a.progress);}},
+    {h:'',f:function(r){return '<button type="button" class="btn ghost sm" onclick="editProj(\''+r.p.id+'\')">تعديل</button> <button type="button" class="btn danger sm" onclick="delProj(\''+r.p.id+'\')">حذف</button>';}}
+  ],rows,'<tr class="tot"><td colspan="3">الإجمالي</td><td class="num">'+fmt(sum(DB.projects,function(p){return n(p.value)||itemValue0(p.id);}))+'</td><td colspan="4"></td><td class="num">'+fmt(sum(DB.projects,function(p){var a=projectAgg(p.id);return a?a.bac:0;}))+'</td><td class="num">'+fmt(sum(DB.projects,function(p){var a=projectAgg(p.id);return a?a.actual:0;}))+'</td><td class="num">'+fmt(sum(DB.projects,function(p){var a=projectAgg(p.id);return a?a.open:0;}))+'</td><td colspan="2"></td></tr>');
+}
+function itemValue0(pid){return sum(itemsOf(pid),itemValue);}
+
+/* ================= مراكز التكلفة ================= */
+function saveCenter(ev){
+  ev.preventDefault();
+  var name=$('#ct_name').value.trim();
+  if(!name){toast('اكتب اسم مركز التكلفة');return false;}
+  var id=$('#ct_id').value;
+  var obj={id:id||uid('c'),code:$('#ct_code').value.trim()||autoCode('CC',DB.centers),name:name,
+    pid:$('#ct_pid').value||null,type:$('#ct_type').value,note:$('#ct_note').value.trim()};
+  if(id){var i=DB.centers.findIndex(function(x){return x.id===id;});if(i>=0)DB.centers[i]=obj;else DB.centers.push(obj);}
+  else DB.centers.push(obj);
+  save();resetCenter();fillAllSelects();renderCenters();toast(id?'اتعدل المركز':'اتضاف المركز');
+  return false;
+}
+function resetCenter(){
+  ['ct_id','ct_code','ct_name','ct_note'].forEach(function(k){$('#'+k).value='';});
+  $('#ct_pid').value='';$('#ct_type').value='مباشر';
+}
+function editCenter(id){
+  var c=DB.centers.find(function(x){return x.id===id;});if(!c)return;
+  $('#ct_id').value=c.id;$('#ct_code').value=c.code||'';$('#ct_name').value=c.name||'';
+  $('#ct_pid').value=c.pid||'';$('#ct_type').value=c.type||'مباشر';$('#ct_note').value=c.note||'';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function delCenter(id){
+  var c=DB.centers.find(function(x){return x.id===id;});if(!c)return;
+  ask('حذف مركز تكلفة','هيتم حذف المركز «'+esc(c.name)+'» وإلغاء ربطه بالتكاليف (التكاليف نفسها مش هتتحذف). تكمل؟',function(){
+    DB.centers=DB.centers.filter(function(x){return x.id!==id;});
+    DB.costs.forEach(function(x){if(x.centerId===id)x.centerId=null;});
+    DB.commits.forEach(function(x){if(x.centerId===id)x.centerId=null;});
+    save();fillAllSelects();renderCenters();toast('اتحذف المركز');
+  },'حذف');
+}
+function renderCenters(){
+  var rows=DB.centers.map(function(c){
+    var tot=sum(DB.costs.filter(function(x){return x.centerId===c.id;}),function(x){return x.amount;});
+    var cnt=DB.costs.filter(function(x){return x.centerId===c.id;}).length;
+    return {c:c,tot:tot,cnt:cnt,__cls:tot?'':'z'};
+  });
+  renderTable('tCenters',[
+    {h:'كود',cls:'nw',f:function(r){return esc(r.c.code||'—');}},
+    {h:'مركز التكلفة',f:function(r){return '<b>'+esc(r.c.name)+'</b>';}},
+    {h:'المشروع',f:function(r){return r.c.pid?esc(pname(r.c.pid)):'<span class="muted">عام</span>';}},
+    {h:'النوع',f:function(r){return '<span class="badge '+(r.c.type==='مباشر'?'b':'a')+'">'+esc(r.c.type||'مباشر')+'</span>';}},
+    {h:'عدد الحركات',cls:'num',f:function(r){return r.cnt;}},
+    {h:'إجمالي التكاليف',cls:'num',f:function(r){return fmt(r.tot);}},
+    {h:'',f:function(r){return '<button type="button" class="btn ghost sm" onclick="editCenter(\''+r.c.id+'\')">تعديل</button> <button type="button" class="btn danger sm" onclick="delCenter(\''+r.c.id+'\')">حذف</button>';}}
+  ],rows,'<tr class="tot"><td colspan="5">إجمالي التكاليف المحملة على المراكز</td><td class="num">'+fmt(sum(rows,function(r){return r.tot;}))+'</td><td></td></tr>');
+}
+
+function onCostPidChange(){refreshCostSubSelects();}
+function onCommitPidChange(){refreshCommitSubSelects();}
+
+/* ================= المقايسة ================= */
+function calcBoqForm(){
+  var q=n($('#b_qty').value),p=n($('#b_price').value),u=n($('#b_ucost').value);
+  $('#b_budget').textContent=fmt(q*u);
+  $('#b_value').textContent=fmt(q*p);
+}
+function onBoqPidChange(){calcBoqForm();}
+function saveBoq(ev){
+  ev.preventDefault();
+  var pid=$('#b_pid').value,desc=$('#b_desc').value.trim();
+  if(!pid){toast('اختر المشروع');return false;}
+  if(!desc){toast('اكتب وصف البند');return false;}
+  var id=$('#b_id').value;
+  var obj={id:id||uid('b'),pid:pid,code:$('#b_code').value.trim(),desc:desc,unit:$('#b_unit').value.trim(),
+    qty:n($('#b_qty').value),price:n($('#b_price').value),ucost:n($('#b_ucost').value),
+    done:n($('#b_done').value),note:$('#b_note').value.trim()};
+  if(id){var i=DB.boq.findIndex(function(x){return x.id===id;});if(i>=0)DB.boq[i]=obj;else DB.boq.push(obj);}
+  else DB.boq.push(obj);
+  save();resetBoq();fillAllSelects();renderBoq();toast(id?'اتعدل البند':'اتضاف البند');
+  return false;
+}
+function resetBoq(){
+  ['b_id','b_code','b_desc','b_unit','b_note'].forEach(function(k){$('#'+k).value='';});
+  $('#b_qty').value=0;$('#b_price').value=0;$('#b_ucost').value=0;$('#b_done').value=0;
+  if(DB.projects.length)$('#b_pid').value=DB.projects[0].id;
+  calcBoqForm();
+}
+function editBoq(id){
+  var b=DB.boq.find(function(x){return x.id===id;});if(!b)return;
+  $('#b_id').value=b.id;$('#b_pid').value=b.pid;$('#b_code').value=b.code||'';$('#b_desc').value=b.desc||'';
+  $('#b_unit').value=b.unit||'';$('#b_qty').value=b.qty||0;$('#b_price').value=b.price||0;
+  $('#b_ucost').value=b.ucost||0;$('#b_done').value=b.done||0;$('#b_note').value=b.note||'';
+  calcBoqForm();
+  go('boq');window.scrollTo({top:0,behavior:'smooth'});
+}
+function delBoq(id){
+  var b=DB.boq.find(function(x){return x.id===id;});if(!b)return;
+  ask('حذف بند','هيتم حذف البند «'+esc(b.desc)+'» وإلغاء ربط التكاليف والالتزامات بيه. تكمل؟',function(){
+    DB.boq=DB.boq.filter(function(x){return x.id!==id;});
+    DB.costs.forEach(function(x){if(x.boqId===id)x.boqId=null;});
+    DB.commits.forEach(function(x){if(x.boqId===id)x.boqId=null;});
+    save();fillAllSelects();renderBoq();toast('اتحذف البند');
+  },'حذف');
+}
+function renderBoq(){
+  var fp=$('#fBoqProj')?$('#fBoqProj').value:'';
+  var q=($('#fBoqQ')?$('#fBoqQ').value:'').trim().toLowerCase();
+  var rows=[];
+  DB.projects.filter(function(p){return !fp||p.id===fp;}).forEach(function(p){
+    itemAgg(p.id).forEach(function(a){
+      var txt=((a.b.code||'')+' '+a.b.desc).toLowerCase();
+      if(q&&txt.indexOf(q)<0)return;
+      rows.push({p:p,a:a,__cls:(a.budget||a.actual||a.open)?'':'z'});
+    });
+  });
+  renderTable('tBoq',[
+    {h:'المشروع',f:function(r){return esc(r.p.code||r.p.name);}},
+    {h:'كود',cls:'nw',f:function(r){return esc(r.a.b.code||'—');}},
+    {h:'البند',f:function(r){return '<b>'+esc(r.a.b.desc)+'</b>';}},
+    {h:'الوحدة',cls:'nw',f:function(r){return esc(unitDisp(r.a.b.unit)||'—');}},
+    {h:'الكمية',cls:'num',f:function(r){return fmtQ(r.a.b.qty);}},
+    {h:'سعر الوحدة',cls:'num',f:function(r){return fmt(r.a.b.price);}},
+    {h:'قيمة البند',cls:'num',f:function(r){return fmt(r.a.value);}},
+    {h:'تكلفة الوحدة المخططة',cls:'num',f:function(r){return fmt(r.a.b.ucost);}},
+    {h:'الميزانية المخططة',cls:'num',f:function(r){return fmt(r.a.budget);}},
+    {h:'المنفذ',cls:'num',f:function(r){return fmtQ(r.a.b.done);}},
+    {h:'الإنجاز',cls:'num',f:function(r){return pct(r.a.pct);}},
+    {h:'الفعلي',cls:'num',f:function(r){return fmt(r.a.actual);}},
+    {h:'الالتزام القائم',cls:'num',f:function(r){return fmt(r.a.open);}},
+    {h:'المتوقع',cls:'num',f:function(r){return fmt(r.a.expected);}},
+    {h:'الانحراف',cls:'num',f:function(r){return '<span class="'+(r.a.variance<0?'neg':'pos')+'">'+fmt(r.a.variance)+'</span>';}},
+    {h:'',f:function(r){return '<button type="button" class="btn ghost sm" onclick="editBoq(\''+r.a.b.id+'\')">تعديل</button> <button type="button" class="btn danger sm" onclick="delBoq(\''+r.a.b.id+'\')">حذف</button>';}}
+  ],rows,'<tr class="tot"><td colspan="6">الإجمالي</td><td class="num">'+fmt(sum(rows,function(r){return r.a.value;}))+'</td><td></td><td class="num">'+fmt(sum(rows,function(r){return r.a.budget;}))+'</td><td></td><td></td><td class="num">'+fmt(sum(rows,function(r){return r.a.actual;}))+'</td><td class="num">'+fmt(sum(rows,function(r){return r.a.open;}))+'</td><td class="num">'+fmt(sum(rows,function(r){return r.a.expected;}))+'</td><td class="num">'+fmt(sum(rows,function(r){return r.a.variance;}))+'</td><td></td></tr>');
+  var v=sum(rows,function(r){return r.a.value;}),bd=sum(rows,function(r){return r.a.budget;});
+  $('#boqKpis').innerHTML=
+    kpi('عدد البنود',rows.length,'في '+DB.projects.filter(function(p){return !fp||p.id===fp;}).length+' مشروع','b')+
+    kpi('قيمة المقايسة للعميل',fmt(v),'',  't')+
+    kpi('إجمالي الميزانية المخططة',fmt(bd),'','a')+
+    kpi('الهامش المخطط',v>0?fmt((v-bd)/v*100,1)+'%':'—',v>0?fmt(v-bd)+' '+DB.meta.currency:'',(v-bd)>=0?'g':'r');
+}
+
+/* ================= التكاليف ================= */
+function saveCost(ev){
+  ev.preventDefault();
+  var pid=$('#cs_pid').value,desc=$('#cs_desc').value.trim(),amt=n($('#cs_amount').value);
+  if(!pid){toast('اختر المشروع');return false;}
+  if(!desc){toast('اكتب البيان');return false;}
+  if(amt<=0){toast('اكتب قيمة التكلفة');return false;}
+  var id=$('#cs_id').value;
+  var obj={id:id||uid('x'),date:$('#cs_date').value||today(),pid:pid,centerId:$('#cs_center').value||null,
+    boqId:$('#cs_boq').value||null,type:$('#cs_type').value||TYPES[0],desc:desc,party:$('#cs_party').value.trim(),
+    qty:n($('#cs_qty').value),unit:$('#cs_unit').value.trim(),amount:amt,inv:$('#cs_inv').value.trim(),
+    note:$('#cs_note').value.trim()};
+  if(id){var i=DB.costs.findIndex(function(x){return x.id===id;});if(i>=0)obj.commitId=DB.costs[i].commitId||null,DB.costs[i]=obj;else DB.costs.push(obj);}
+  else DB.costs.push(obj);
+  save();resetCost();renderCosts();renderDashSafe();toast(id?'اتعدلت التكلفة':'اتسجلت التكلفة');
+  return false;
+}
+function resetCost(){
+  ['cs_id','cs_desc','cs_party','cs_qty','cs_unit','cs_inv','cs_note','cs_amount'].forEach(function(k){$('#'+k).value='';});
+  $('#cs_date').value=today();
+  if(DB.projects.length)$('#cs_pid').value=DB.projects[0].id;
+  refreshCostSubSelects();$('#cs_type').value=TYPES[0];
+}
+function editCost(id){
+  var c=DB.costs.find(function(x){return x.id===id;});if(!c)return;
+  go('costs');
+  $('#cs_id').value=c.id;$('#cs_date').value=c.date||'';$('#cs_pid').value=c.pid||'';
+  refreshCostSubSelects();$('#cs_center').value=c.centerId||'';$('#cs_boq').value=c.boqId||'';
+  $('#cs_type').value=c.type||TYPES[0];$('#cs_desc').value=c.desc||'';$('#cs_party').value=c.party||'';
+  $('#cs_qty').value=c.qty||'';$('#cs_unit').value=c.unit||'';$('#cs_amount').value=c.amount||'';
+  $('#cs_inv').value=c.inv||'';$('#cs_note').value=c.note||'';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function delCost(id){
+  var c=DB.costs.find(function(x){return x.id===id;});if(!c)return;
+  ask('حذف تكلفة','هيتم حذف «'+esc(c.desc)+'» بقيمة '+fmt(c.amount)+'. تكمل؟',function(){
+    DB.costs=DB.costs.filter(function(x){return x.id!==id;});
+    save();renderCosts();renderDashSafe();toast('اتحذفت التكلفة');
+  },'حذف');
+}
+function costRows(pid,type,q){
+  return DB.costs.filter(function(c){
+    if(pid&&c.pid!==pid)return false;
+    if(type&&c.type!==type)return false;
+    if(q){var t=((c.desc||'')+' '+(c.party||'')+' '+(c.inv||'')+' '+(c.note||'')).toLowerCase();if(t.indexOf(q)<0)return false;}
+    return true;
+  }).sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+}
+function renderCosts(){
+  var pid=$('#fCostsProj')?$('#fCostsProj').value:'';
+  var type=$('#fCostsType')?$('#fCostsType').value:'';
+  var q=($('#fCostsQ')?$('#fCostsQ').value:'').trim().toLowerCase();
+  var rows=costRows(pid,type,q).map(function(c){return {c:c,__cls:'x'};});
+  var tot=sum(rows,function(r){return r.c.amount;});
+  renderTable('tCosts',[
+    {h:'التاريخ',f:function(r){return d2(r.c.date);}},
+    {h:'المشروع',f:function(r){return esc(pname(r.c.pid));}},
+    {h:'مركز التكلفة',f:function(r){var cc=DB.centers.find(function(x){return x.id===r.c.centerId;});return cc?esc(cc.name):'<span class="muted">—</span>';}},
+    {h:'بند المقايسة',f:function(r){var b=DB.boq.find(function(x){return x.id===r.c.boqId;});return b?esc((b.code?b.code+' — ':'')+b.desc):'<span class="muted">غير موزع</span>';}},
+    {h:'النوع',f:function(r){return '<span class="badge" style="background:'+(TCOL[r.c.type]||'#888')+'1a;color:'+(TCOL[r.c.type]||'#555')+';border:1px solid '+(TCOL[r.c.type]||'#888')+'44">'+esc(r.c.type||'—')+'</span>';}},
+    {h:'البيان',f:function(r){return esc(r.c.desc)+(r.c.commitId?' <span class="badge b">من التزام</span>':'');}},
+    {h:'المورد / الجهة',f:function(r){return esc(r.c.party||'—');}},
+    {h:'الكمية',cls:'num',f:function(r){return r.c.qty?fmtQ(r.c.qty)+' '+esc(unitDisp(r.c.unit)):'—';}},
+    {h:'القيمة',cls:'num',f:function(r){return fmt(r.c.amount);}},
+    {h:'المستند',f:function(r){return esc(r.c.inv||'—');}},
+    {h:'',f:function(r){return '<button type="button" class="btn ghost sm" onclick="editCost(\''+r.c.id+'\')">تعديل</button> <button type="button" class="btn danger sm" onclick="delCost(\''+r.c.id+'\')">حذف</button>';}}
+  ],rows,'<tr class="tot"><td colspan="8">إجمالي التكاليف ('+rows.length+' حركة)</td><td class="num">'+fmt(tot)+'</td><td colspan="2"></td></tr>');
+  var bt=byType(pid),top='—',tv=0;
+  Object.keys(bt).forEach(function(k){if(bt[k]>tv){tv=bt[k];top=k;}});
+  $('#costTotals').innerHTML=
+    kpi('عدد الحركات',rows.length,'','b')+
+    kpi('إجمالي التكاليف الفعلية',fmt(tot),DB.meta.currency,'r')+
+    kpi('أكبر نوع تكلفة',top,tv?fmt(tv):'','a')+
+    kpi('متوسط الحركة',rows.length?fmt(tot/rows.length):'0.00','','t');
+}
+function renderDashSafe(){if(CURRENT==='reports'){renderDash();renderReport();}}
+
+/* ================= الالتزامات ================= */
+function saveCommit(ev){
+  ev.preventDefault();
+  var pid=$('#cm_pid').value,desc=$('#cm_desc').value.trim(),amt=n($('#cm_amount').value);
+  if(!pid){toast('اختر المشروع');return false;}
+  if(!desc){toast('اكتب البيان');return false;}
+  if(amt<=0){toast('اكتب قيمة الالتزام');return false;}
+  var id=$('#cm_id').value;
+  var obj={id:id||uid('k'),date:$('#cm_date').value||today(),pid:pid,centerId:$('#cm_center').value||null,
+    boqId:$('#cm_boq').value||null,type:$('#cm_type').value||TYPES[0],desc:desc,party:$('#cm_party').value.trim(),
+    amount:amt,paid:n($('#cm_paid').value),due:$('#cm_due').value,status:$('#cm_status').value,note:$('#cm_note').value.trim()};
+  if(obj.paid>obj.amount)obj.paid=obj.amount;
+  if(id){var i=DB.commits.findIndex(function(x){return x.id===id;});if(i>=0)DB.commits[i]=obj;else DB.commits.push(obj);}
+  else DB.commits.push(obj);
+  save();resetCommit();renderCommits();renderDashSafe();toast(id?'اتعدل الالتزام':'اتضاف الالتزام');
+  return false;
+}
+function resetCommit(){
+  ['cm_id','cm_desc','cm_party','cm_amount','cm_due','cm_note'].forEach(function(k){$('#'+k).value='';});
+  $('#cm_date').value=today();$('#cm_paid').value=0;$('#cm_status').value='قائم';
+  if(DB.projects.length)$('#cm_pid').value=DB.projects[0].id;
+  refreshCommitSubSelects();$('#cm_type').value=TYPES[0];
+}
+function editCommit(id){
+  var k=DB.commits.find(function(x){return x.id===id;});if(!k)return;
+  go('commits');
+  $('#cm_id').value=k.id;$('#cm_date').value=k.date||'';$('#cm_pid').value=k.pid||'';
+  refreshCommitSubSelects();$('#cm_center').value=k.centerId||'';$('#cm_boq').value=k.boqId||'';
+  $('#cm_type').value=k.type||TYPES[0];$('#cm_desc').value=k.desc||'';$('#cm_party').value=k.party||'';
+  $('#cm_amount').value=k.amount||'';$('#cm_paid').value=k.paid||0;$('#cm_due').value=k.due||'';
+  $('#cm_status').value=k.status||'قائم';$('#cm_note').value=k.note||'';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function delCommit(id){
+  var k=DB.commits.find(function(x){return x.id===id;});if(!k)return;
+  ask('حذف التزام','هيتم حذف «'+esc(k.desc)+'». تكمل؟',function(){
+    DB.commits=DB.commits.filter(function(x){return x.id!==id;});
+    save();renderCommits();renderDashSafe();toast('اتحذف الالتزام');
+  },'حذف');
+}
+function payCommit(id){
+  var k=DB.commits.find(function(x){return x.id===id;});if(!k)return;
+  var rem=openCommitOf(k);
+  if(rem<=0){toast('الالتزام مقفل أو مصروف بالكامل');return;}
+  modal('تسجيل صرف من الالتزام',
+    '<div class="grid">'+
+    '<div class="fld wide"><label>البيان</label><div class="calc">'+esc(k.desc)+'</div></div>'+
+    '<div class="fld"><label>المتبقي من الالتزام</label><div class="calc">'+fmt(rem)+'</div></div>'+
+    '<div class="fld"><label>قيمة الصرف</label><input id="pay_amt" type="number" step="0.01" min="0" value="'+rem+'"></div>'+
+    '<div class="fld"><label>تاريخ الصرف</label><input id="pay_date" type="date" value="'+today()+'"></div>'+
+    '<div class="fld wide"><label>ملاحظات</label><input id="pay_note" placeholder="اختياري"></div>'+
+    '</div>'+
+    '<div class="note">هيتسجل مصروف فعلي في تاب التكاليف على نفس المشروع والبند ومركز التكلفة، ويتزوّد «المصروف منه» هنا.</div>',
+    [{l:'تسجيل الصرف',cls:'btn primary',fn:function(){
+      var amt=n($('#pay_amt').value),dt=$('#pay_date').value||today(),nt=$('#pay_note')?$('#pay_note').value:'';
+      if(amt<=0){toast('اكتب قيمة الصرف');return;}
+      if(amt>rem)amt=rem;
+      DB.costs.push({id:uid('x'),date:dt,pid:k.pid,centerId:k.centerId||null,boqId:k.boqId||null,type:k.type||TYPES[0],
+        desc:'صرف من التزام: '+k.desc,party:k.party||'',qty:0,unit:'',amount:amt,inv:'',note:nt,commitId:k.id});
+      k.paid=n(k.paid)+amt;
+      if(k.paid>=n(k.amount)-0.005){k.paid=n(k.amount);k.status='مقفل';}
+      save();closeModal();renderCommits();renderCosts();renderDashSafe();toast('اتسجل الصرف '+fmt(amt));
+    }}]);
+}
+function renderCommits(){
+  var pid=$('#fCommitsProj')?$('#fCommitsProj').value:'';
+  var st=$('#fCommitsStatus')?$('#fCommitsStatus').value:'';
+  var q=($('#fCommitsQ')?$('#fCommitsQ').value:'').trim().toLowerCase();
+  var rows=DB.commits.filter(function(k){
+    if(pid&&k.pid!==pid)return false;
+    if(st&&k.status!==st)return false;
+    if(q){var t=((k.desc||'')+' '+(k.party||'')).toLowerCase();if(t.indexOf(q)<0)return false;}
+    return true;
+  }).sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  var total=sum(rows,function(k){return k.amount;}),paid=sum(rows,function(k){return k.paid;}),open=sum(rows,openCommitOf);
+  renderTable('tCommits',[
+    {h:'التاريخ',f:function(r){return d2(r.date);}},
+    {h:'المشروع',f:function(r){return esc(pname(r.pid));}},
+    {h:'بند المقايسة',f:function(r){var b=DB.boq.find(function(x){return x.id===r.boqId;});return b?esc((b.code?b.code+' — ':'')+b.desc):'<span class="muted">غير موزع</span>';}},
+    {h:'النوع',f:function(r){return '<span class="badge" style="background:'+(TCOL[r.type]||'#888')+'1a;color:'+(TCOL[r.type]||'#555')+';border:1px solid '+(TCOL[r.type]||'#888')+'44">'+esc(r.type||'—')+'</span>';}},
+    {h:'البيان',f:function(r){return esc(r.desc);}},
+    {h:'الجهة',f:function(r){return esc(r.party||'—');}},
+    {h:'قيمة الالتزام',cls:'num',f:function(r){return fmt(r.amount);}},
+    {h:'المصروف',cls:'num',f:function(r){return fmt(r.paid);}},
+    {h:'المتبقي',cls:'num',f:function(r){return '<b>'+fmt(openCommitOf(r))+'</b>';}},
+    {h:'الاستحقاق',f:function(r){return d2(r.due);}},
+    {h:'الحالة',f:function(r){return '<span class="badge '+(r.status==='مقفل'?'g':'a')+'">'+esc(r.status||'قائم')+'</span>';}},
+    {h:'',f:function(r){return '<button type="button" class="btn teal sm" onclick="payCommit(\''+r.id+'\')">صرف</button> <button type="button" class="btn ghost sm" onclick="editCommit(\''+r.id+'\')">تعديل</button> <button type="button" class="btn danger sm" onclick="delCommit(\''+r.id+'\')">حذف</button>';}}
+  ],rows.map(function(k){return Object.assign({},k,{__cls:(k.amount||k.paid)?'':'z'});}),
+  '<tr class="tot"><td colspan="6">الإجمالي</td><td class="num">'+fmt(total)+'</td><td class="num">'+fmt(paid)+'</td><td class="num">'+fmt(open)+'</td><td colspan="3"></td></tr>');
+  $('#commitTotals').innerHTML=
+    kpi('عدد الالتزامات',rows.length,'','b')+
+    kpi('إجمالي الالتزامات',fmt(total),DB.meta.currency,'t')+
+    kpi('المصروف منها',fmt(paid),'','g')+
+    kpi('الالتزام القائم (لسه ما اتصرفش)',fmt(open),'','r');
+}
+
+/* ================= الانحراف ================= */
+function unallocated(pid){
+  var has=function(id){return DB.boq.some(function(b){return b.id===id;});};
+  return {
+    actual:sum(DB.costs.filter(function(c){return c.pid===pid&&!has(c.boqId);}),function(c){return c.amount;}),
+    open:sum(DB.commits.filter(function(k){return k.pid===pid&&!has(k.boqId);}),openCommitOf)
+  };
+}
+function renderVariance(){
+  var pid=$('#fVarProj')?$('#fVarProj').value:'';
+  var projs=pid?[P(pid)]:DB.projects;
+  projs=projs.filter(Boolean);
+  var h='<thead><tr><th>البند</th><th class="num">الميزانية المخططة</th><th class="num">التكلفة الفعلية</th><th class="num">الالتزام القائم</th><th class="num">التكلفة المتوقعة</th><th class="num">الفرق</th><th class="num">النسبة</th><th>الحالة</th></tr></thead><tbody>';
+  var T={bac:0,actual:0,open:0,expected:0};
+  if(!projs.length)h+='<tr><td colspan="8"><div class="empty">مفيش مشاريع مسجلة</div></td></tr>';
+  projs.forEach(function(p){
+    var a=projectAgg(p.id);
+    h+='<tr class="sub"><td colspan="8">'+(p.code?esc(p.code)+' — ':'')+esc(p.name)+'</td></tr>';
+    a.items.forEach(function(it){
+      var bad=it.variance<0;
+      var cls=(it.budget||it.actual||it.open)?'':'z';
+      h+='<tr class="'+cls+'"><td>'+(it.b.code?'<span class="muted">'+esc(it.b.code)+'</span> ':'')+esc(it.b.desc)+'</td>'+
+        '<td class="num">'+fmt(it.budget)+'</td><td class="num">'+fmt(it.actual)+'</td><td class="num">'+fmt(it.open)+'</td>'+
+        '<td class="num">'+fmt(it.expected)+'</td><td class="num '+(bad?'neg':'pos')+'">'+fmt(it.variance)+'</td>'+
+        '<td class="num">'+fmt(it.varPct,1)+'%</td><td>'+(bad?'<span class="badge r">تجاوز</span>':'<span class="badge g">داخل الميزانية</span>')+'</td></tr>';
+    });
+    var un=unallocated(p.id);
+    if(un.actual||un.open){
+      h+='<tr><td><span class="muted">تكاليف غير موزعة على بنود</span></td><td class="num">0.00</td><td class="num">'+fmt(un.actual)+'</td><td class="num">'+fmt(un.open)+'</td><td class="num">'+fmt(un.actual+un.open)+'</td><td class="num neg">'+fmt(-(un.actual+un.open))+'</td><td class="num">—</td><td><span class="badge r">تجاوز</span></td></tr>';
+    }
+    h+='<tr class="tot"><td>إجمالي المشروع</td><td class="num">'+fmt(a.bac)+'</td><td class="num">'+fmt(a.actual)+'</td><td class="num">'+fmt(a.open)+'</td><td class="num">'+fmt(a.expected)+'</td><td class="num '+(a.variance<0?'neg':'pos')+'">'+fmt(a.variance)+'</td><td class="num">'+fmt(a.varPct,1)+'%</td><td>'+(a.variance<0?'<span class="badge r">تجاوز</span>':'<span class="badge g">داخل الميزانية</span>')+'</td></tr>';
+    T.bac+=a.bac;T.actual+=a.actual;T.open+=a.open;T.expected+=a.expected;
+  });
+  h+='</tbody>';
+  if(projs.length>1)h+='<tfoot><tr><td>الإجمالي العام</td><td class="num">'+fmt(T.bac)+'</td><td class="num">'+fmt(T.actual)+'</td><td class="num">'+fmt(T.open)+'</td><td class="num">'+fmt(T.expected)+'</td><td class="num '+((T.bac-T.expected)<0?'neg':'pos')+'">'+fmt(T.bac-T.expected)+'</td><td class="num">'+(T.bac?fmt((T.bac-T.expected)/T.bac*100,1):'0.0')+'%</td><td></td></tr></tfoot>';
+  $('#tVar').innerHTML=h;
+  $('#varKpis').innerHTML=
+    kpi('الميزانية المخططة',fmt(T.bac),'','b')+
+    kpi('التكلفة الفعلية',fmt(T.actual),'','t')+
+    kpi('الالتزام القائم',fmt(T.open),'لسه ما اتصرفش','a')+
+    kpi('التكلفة المتوقعة',fmt(T.expected),'فعلي + التزام قائم','p')+
+    kpi('الانحراف المتوقع',fmt(T.bac-T.expected),T.bac?fmt((T.bac-T.expected)/T.bac*100,1)+'% من الميزانية':'',(T.bac-T.expected)<0?'r':'g');
+}
+
+/* ================= الإنجاز والقيمة المكتسبة ================= */
+function renderEv(){
+  var pid=$('#fEvProj')?$('#fEvProj').value:'';
+  var projs=(pid?[P(pid)]:DB.projects).filter(Boolean);
+  var h='<thead><tr><th>البند</th><th class="num">الكمية</th><th class="num">المنفذ</th><th class="num">نسبة الإنجاز</th><th class="num">الميزانية</th><th class="num">القيمة المكتسبة</th><th class="num">التكلفة الفعلية</th><th class="num">الفرق (EV−AC)</th><th>الحالة</th></tr></thead><tbody>';
+  var T={bac:0,ev:0,actual:0,pv:0,progress:0,w:0};
+  if(!projs.length)h+='<tr><td colspan="9"><div class="empty">مفيش مشاريع مسجلة</div></td></tr>';
+  projs.forEach(function(p){
+    var a=projectAgg(p.id);
+    h+='<tr class="sub"><td colspan="9">'+(p.code?esc(p.code)+' — ':'')+esc(p.name)+' — إنجاز '+pct(a.progress)+' / مخطط '+pct(a.planned)+'</td></tr>';
+    a.items.forEach(function(it){
+      var diff=it.ev-it.actual;
+      h+='<tr class="'+((it.budget||it.actual)?'':'z')+'"><td>'+(it.b.code?'<span class="muted">'+esc(it.b.code)+'</span> ':'')+esc(it.b.desc)+'</td>'+
+      '<td class="num">'+fmtQ(it.b.qty)+' '+esc(unitDisp(it.b.unit))+'</td><td class="num">'+fmtQ(it.b.done)+'</td><td class="num">'+fmt(it.pct,1)+'%</td>'+
+      '<td class="num">'+fmt(it.budget)+'</td><td class="num">'+fmt(it.ev)+'</td><td class="num">'+fmt(it.actual)+'</td>'+
+      '<td class="num '+(diff<0?'neg':'pos')+'">'+fmt(diff)+'</td><td>'+(diff<0?'<span class="badge r">صرف أكتر من الإنجاز</span>':'<span class="badge g">متوازن</span>')+'</td></tr>';
+    });
+    var un=unallocated(p.id);
+    if(un.actual)h+='<tr><td><span class="muted">تكاليف غير موزعة</span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">'+fmt(un.actual)+'</td><td class="num neg">'+fmt(-un.actual)+'</td><td></td></tr>';
+    h+='<tr class="tot"><td>إجمالي المشروع</td><td class="num"></td><td class="num"></td><td class="num">'+fmt(a.progress,1)+'%</td><td class="num">'+fmt(a.bac)+'</td><td class="num">'+fmt(a.ev)+'</td><td class="num">'+fmt(a.actual)+'</td><td class="num '+(a.cv<0?'neg':'pos')+'">'+fmt(a.cv)+'</td><td>'+(a.cpi>=1?'<span class="badge g">CPI '+fmt(a.cpi,2)+'</span>':'<span class="badge r">CPI '+fmt(a.cpi,2)+'</span>')+'</td></tr>';
+    T.bac+=a.bac;T.ev+=a.ev;T.actual+=a.actual;T.pv+=a.pv;
+  });
+  h+='</tbody>';
+  $('#tEv').innerHTML=h;
+  var o=allAgg();
+  var sel=projs.length===1?projectAgg(projs[0].id):o;
+  var isOne=projs.length===1;
+  var bac=isOne?sel.bac:o.bac,ev=isOne?sel.ev:o.ev,ac=isOne?sel.actual:o.actual,pv=isOne?sel.pv:o.pv;
+  var cpi=ac>0?ev/ac:0,spi=pv>0?ev/pv:0,eac=cpi>0?bac/cpi:bac,etc=eac-ac,vac=bac-eac;
+  var prog=bac>0?ev/bac*100:0,plan=bac>0?pv/bac*100:0;
+  $('#evKpis').innerHTML=
+    kpi('نسبة الإنجاز',fmt(prog,1)+'%','المخطط '+fmt(plan,1)+'%','t')+
+    kpi('الميزانية المخططة BAC',fmt(bac),'','b')+
+    kpi('القيمة المكتسبة EV',fmt(ev),'','g')+
+    kpi('التكلفة الفعلية AC',fmt(ac),'','r')+
+    kpi('المخطط PV',fmt(pv),'','a')+
+    kpi('CPI مؤشر التكلفة',fmt(cpi,2),cpi>=1?'كويس — أقل صرف من الإنجاز':'صرف أكتر من الإنجاز',cpi>=1?'g':'r')+
+    kpi('SPI مؤشر الجدول',fmt(spi,2),spi>=1?'في الموعد أو أسرع':'متأخر عن المخطط',spi>=1?'g':'r')+
+    kpi('EAC التكلفة المتوقعة عند الإنجاز',fmt(eac),'','p')+
+    kpi('ETC المتوقع لتكملة المشروع',fmt(etc),'','a')+
+    kpi('VAC الانحراف المتوقع',fmt(vac),vac>=0?'متوقع توفر في الميزانية':'متوقع تجاوز',vac>=0?'g':'r');
+}
+
+/* ================= الرسومات ================= */
+function shortNum(v){
+  v=n(v);
+  if(Math.abs(v)>=1000000)return fmt(v/1000000,1)+'م';
+  if(Math.abs(v)>=1000)return fmt(v/1000,0)+'ألف';
+  return fmt(v,0);
+}
+function shortText(s,l){s=String(s||'');return s.length>l?s.slice(0,l-1)+'…':s;}
+function svgWrap(inner,w,h){return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet">'+inner+'</svg>';}
+function legendHTML(series){
+  return '<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#42536b;margin-top:4px">'+series.map(function(s){return '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:2px;background:'+s.color+';display:inline-block"></i>'+esc(s.name)+'</span>';}).join('')+'</div>';
+}
+function drawBars(el,data,series){
+  if(!data.length){el.innerHTML='<div class="empty">مفيش مشاريع مسجلة</div>';return;}
+  var W=560,H=290,padL=8,padR=8,padT=16,padB=58;
+  var max=1;
+  data.forEach(function(d){d.vals.forEach(function(v){if(v>max)max=v;});});
+  var scale=1,ulab='';
+  if(max>=1000000){scale=1000000;ulab='مليون';}else if(max>=1000){scale=1000;ulab='ألف';}
+  var gw=(W-padL-padR)/data.length;
+  var bw=Math.min(26,Math.max(6,(gw-20)/series.length));
+  var chartH=H-padT-padB;
+  var y=function(v){return padT+chartH-(v/max)*chartH;};
+  var s='';
+  for(var i=0;i<=4;i++){
+    var gv=max*i/4,gy=y(gv);
+    s+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="#e6ecf5" stroke-width="1"/>';
+    s+='<text x="'+(W-padR)+'" y="'+(gy-3)+'" font-size="9" fill="#8a97a8" text-anchor="end">'+fmt(gv/scale,gv/scale<10?2:1)+'</text>';
+  }
+  data.forEach(function(d,di){
+    var gx=padL+di*gw;
+    d.vals.forEach(function(v,si){
+      var x=gx+gw/2-(series.length*bw)/2+si*bw;
+      var hh=Math.max(0,(v/max)*chartH);
+      s+='<rect x="'+x+'" y="'+(y(v))+'" width="'+(bw-3)+'" height="'+hh+'" rx="3" fill="'+series[si].color+'"/>';
+      if(v>0)s+='<text x="'+(x+(bw-3)/2)+'" y="'+(y(v)-3)+'" font-size="8" fill="#5b6b80" text-anchor="middle">'+fmt(v/scale,v/scale<10?2:1)+'</text>';
+    });
+    s+='<text x="'+(gx+gw/2)+'" y="'+(H-padB+15)+'" font-size="10" fill="#42536b" text-anchor="middle">'+esc(shortText(d.label,16))+'</text>';
+  });
+  if(ulab)s+='<text x="'+padL+'" y="'+(padT-4)+'" font-size="9" fill="#6a7787">القيم بال'+ulab+'</text>';
+  el.innerHTML=svgWrap(s,W,H)+legendHTML(series);
+}
+function drawDonut(el,parts){
+  var total=sum(parts,function(p){return p.v;});
+  if(total<=0){el.innerHTML='<div class="empty">مفيش تكاليف مسجلة</div>';return;}
+  var R=70,C=2*Math.PI*R,off=0,s='';
+  parts.forEach(function(p){
+    if(p.v<=0)return;
+    var len=p.v/total*C;
+    s+='<circle cx="110" cy="110" r="'+R+'" fill="none" stroke="'+p.color+'" stroke-width="26" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 110 110)"/>';
+    off+=len;
+  });
+  s+='<text x="110" y="106" text-anchor="middle" font-size="10" fill="#6a7787">إجمالي التكاليف</text>';
+  s+='<text x="110" y="126" text-anchor="middle" font-size="11" font-weight="bold" fill="#0e2b4a">'+fmt(total,0)+'</text>';
+  var leg=parts.filter(function(p){return p.v>0;}).map(function(p){
+    return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed #e6ecf5"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:9px;height:9px;border-radius:2px;background:'+p.color+';display:inline-block"></i>'+esc(p.name)+'</span><span><b>'+fmt(p.v)+'</b> <span class="muted">'+fmt(p.v/total*100,1)+'%</span></span></div>';
+  }).join('');
+  el.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:0 0 200px;max-width:200px">'+svgWrap(s,220,220)+'</div><div style="flex:1;min-width:170px">'+leg+'</div></div>';
+}
+function drawProgress(el){
+  if(!DB.projects.length){el.innerHTML='<div class="empty">مفيش مشاريع مسجلة</div>';return;}
+  el.innerHTML=DB.projects.map(function(p){
+    var a=projectAgg(p.id);
+    var w=Math.min(100,Math.max(0,a.progress));
+    return '<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>'+esc(shortText(p.name,34))+'</span><span><b>'+pct(a.progress)+'</b> <span class="muted">مخطط '+pct(a.planned)+'</span></span></div><div class="pbar"><i style="width:'+w+'%"></i></div></div>';
+  }).join('');
+}
+function drawS(el,pid){
+  var projs=(pid?[P(pid)]:DB.projects).filter(Boolean);
+  var costs=costsOf(pid);
+  var dates=[today()];
+  projs.forEach(function(p){if(p.start)dates.push(p.start);if(p.end)dates.push(p.end);});
+  costs.forEach(function(c){if(c.date)dates.push(c.date);});
+  if(!projs.length){el.innerHTML='<div class="empty">مفيش مشاريع مسجلة</div>';return;}
+  dates.sort();
+  var minD=new Date(dates[0]),maxD=new Date(dates[dates.length-1]);
+  var months=[],cur=new Date(minD.getFullYear(),minD.getMonth(),1),guard=0;
+  while(cur<=maxD&&guard<48){months.push(new Date(cur));cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);guard++;}
+  if(months.length<2){el.innerHTML='<div class="empty">محتاج تواريخ مشروع وتكاليف أكتر لرسم المنحنى</div>';return;}
+  var pts=months.map(function(m){
+    var end=new Date(m.getFullYear(),m.getMonth()+1,0,23,59,59);
+    var act=sum(costs.filter(function(c){return c.date&&new Date(c.date+'T00:00:00')<=end;}),function(c){return c.amount;});
+    var plan=sum(projs,function(p){
+      var a=projectAgg(p.id);if(!a)return 0;
+      if(!p.start||!p.end)return a.bac;
+      var s=new Date(p.start+'T00:00:00'),e=new Date(p.end+'T00:00:00');
+      if(end<=s)return 0;if(end>=e)return a.bac;
+      return a.bac*((end-s)/(e-s));
+    });
+    return {label:(m.getMonth()+1)+'/'+String(m.getFullYear()).slice(2),act:act,plan:plan};
+  });
+  var W=560,H=280,padL=44,padR=12,padT=14,padB=34;
+  var max=1;pts.forEach(function(p){if(p.act>max)max=p.act;if(p.plan>max)max=p.plan;});
+  var scale=1,ulab='';
+  if(max>=1000000){scale=1000000;ulab='مليون';}else if(max>=1000){scale=1000;ulab='ألف';}
+  var cw=W-padL-padR,ch=H-padT-padB;
+  var X=function(i){return padL+(pts.length===1?cw/2:i/(pts.length-1)*cw);};
+  var Y=function(v){return padT+ch-(v/max)*ch;};
+  var s='';
+  for(var i=0;i<=4;i++){
+    var gv=max*i/4,gy=Y(gv);
+    s+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="#e6ecf5"/>';
+    s+='<text x="'+(padL-6)+'" y="'+(gy+3)+'" font-size="8.5" fill="#8a97a8" text-anchor="end">'+fmt(gv/scale,gv/scale<10?2:1)+'</text>';
+  }
+  var pl=pts.map(function(p,i){return X(i)+','+Y(p.plan);}).join(' ');
+  var al=pts.map(function(p,i){return X(i)+','+Y(p.act);}).join(' ');
+  s+='<polyline points="'+pl+'" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="5 4"/>';
+  s+='<polyline points="'+al+'" fill="none" stroke="#0f766e" stroke-width="2.4"/>';
+  pts.forEach(function(p,i){
+    s+='<circle cx="'+X(i)+'" cy="'+Y(p.act)+'" r="2.6" fill="#0f766e"/>';
+    if(i%Math.ceil(pts.length/8)===0||i===pts.length-1)s+='<text x="'+X(i)+'" y="'+(H-padB+14)+'" font-size="8.5" fill="#5b6b80" text-anchor="middle">'+esc(p.label)+'</text>';
+  });
+  if(ulab)s+='<text x="'+padL+'" y="'+(padT-3)+'" font-size="9" fill="#6a7787">القيم بال'+ulab+'</text>';
+  el.innerHTML=svgWrap(s,W,H)+legendHTML([{name:'مخطط تراكمي',color:'#1f5fa8'},{name:'فعلي تراكمي',color:'#0f766e'}]);
+}
+function renderDash(){
+  var o=allAgg();
+  $('#dashKpis').innerHTML=
+    kpi('المشاريع',DB.projects.length,'','b')+
+    kpi('قيمة العقود',fmt(o.contract),DB.meta.currency,'t')+
+    kpi('إجمالي الميزانية',fmt(o.bac),'','a')+
+    kpi('التكاليف الفعلية',fmt(o.actual),'','r')+
+    kpi('الالتزام القائم',fmt(o.open),'لسه ما اتصرفش','p')+
+    kpi('التكلفة المتوقعة',fmt(o.expected),'فعلي + التزام','b')+
+    kpi('الانحراف المتوقع',fmt(o.variance),o.bac?fmt(o.variance/o.bac*100,1)+'%':'',o.variance<0?'r':'g')+
+    kpi('CPI / SPI',fmt(o.cpi,2)+' / '+fmt(o.spi,2),'أداء التكلفة / الجدول',o.cpi>=1?'g':'r');
+  drawBars($('#chBar'),DB.projects.map(function(p){
+    var a=projectAgg(p.id);
+    return {label:(p.code||p.name),vals:[a.bac,a.actual,a.open]};
+  }),[{name:'الميزانية المخططة',color:'#1f5fa8'},{name:'التكلفة الفعلية',color:'#0f766e'},{name:'الالتزام القائم',color:'#c08a2e'}]);
+  var bt=byType('');
+  drawDonut($('#chDonut'),TYPES.map(function(t){return {name:t,v:bt[t]||0,color:TCOL[t]};}));
+  drawProgress($('#chProgress'));
+  var dh=$('#dashHead');
+  if(dh)dh.innerHTML='<div class="ph1"><div><h2>'+esc(DB.meta.company||'')+'</h2><div>'+esc(DB.meta.manager||'')+'</div></div><div class="ph2">كوست كنترول — إدارة التكاليف<br>تاريخ الطباعة: '+d2(today())+'</div></div><div class="pht">الداشبورد — نظرة على كل المشاريع</div>';
+  var pid=$('#repProj')?$('#repProj').value:'';
+  drawS($('#chS'),pid);
+  $('#chSLbl').textContent=pid?pname(pid):'كل المشاريع';
+}
+
+/* ================= التقارير ================= */
+var LAST_REPORT={title:'',head:[],rows:[]};
+function repPeriod(){
+  var from=$('#repFrom')?$('#repFrom').value:'',to=$('#repTo')?$('#repTo').value:'';
+  if(!from&&!to)return '';
+  return 'الفترة: '+(from?d2(from):'البداية')+' — '+(to?d2(to):'النهارده');
+}
+function repHead(title,sub){
+  var per=repPeriod();
+  return '<div class="print-head"><div class="ph1"><div><h2>'+esc(DB.meta.company||'')+'</h2><div>'+esc(DB.meta.manager||'')+'</div></div>'+
+  '<div class="ph2">كوست كنترول — إدارة التكاليف<br>تاريخ الطباعة: '+d2(today())+'</div></div>'+
+  '<div class="pht">'+esc(title)+(sub?' — '+esc(sub):'')+(per?' · '+esc(per):'')+'</div></div>';
+}
+function kpisHTML(list){
+  return '<div class="kpis">'+list.map(function(k){return kpi(k.t,k.v,k.s||'',k.cls||'');}).join('')+'</div>';
+}
+function repTitleHTML(t,sub){
+  return '<div class="no-print" style="margin:4px 0 10px"><div style="font-size:16px;font-weight:800;color:#0e2b4a">'+esc(t)+'</div>'+
+  '<div class="muted">'+esc(DB.meta.company||'')+(sub?' · '+esc(sub):'')+(repPeriod()?' · '+esc(repPeriod()):'')+' · '+d2(today())+'</div></div>';
+}
+function tblHTML(cols,rows,foot){
+  var h='<div class="tblwrap"><table class="tbl"><thead><tr>'+cols.map(function(c){return '<th class="'+(c.cls||'')+'">'+esc(c.h)+'</th>';}).join('')+'</tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="'+cols.length+'"><div class="empty">مفيش بيانات في الفترة دي</div></td></tr>';
+  rows.forEach(function(r){
+    var cls=r.__cls||'';
+    var cells=r.cells||r;
+    h+='<tr class="'+cls+'">'+cells.map(function(c,i){return '<td class="'+(cols[i]&&cols[i].cls||'')+'">'+c+'</td>';}).join('')+'</tr>';
+  });
+  h+='</tbody>';
+  if(foot)h+='<tfoot><tr>'+foot.map(function(c,i){return '<td class="'+(cols[i]&&cols[i].cls||'')+'">'+c+'</td>';}).join('')+'</tr></tfoot>';
+  return h+'</table></div>';
+}
+function buildReport(type){
+  var pid=$('#repProj')?$('#repProj').value:'';
+  var from=$('#repFrom')?$('#repFrom').value:'',to=$('#repTo')?$('#repTo').value:'';
+  var projs=(pid?[P(pid)]:DB.projects).filter(Boolean);
+  var sub=pid?pname(pid):'كل المشاريع';
+  var inR=function(d){if(!d)return false;if(from&&d<from)return false;if(to&&d>to)return false;return true;};
+  var o=allAgg();
+  if(type==='summary'){
+    var cols=[{h:'كود'},{h:'المشروع'},{h:'العميل'},{h:'قيمة العقد',cls:'num'},{h:'الميزانية',cls:'num'},{h:'الفعلي',cls:'num'},{h:'الالتزام القائم',cls:'num'},{h:'المتوقع',cls:'num'},{h:'الانحراف',cls:'num'},{h:'الانحراف %',cls:'num'},{h:'الإنجاز',cls:'num'},{h:'CPI',cls:'num'}];
+    var rows=projs.map(function(p){var a=projectAgg(p.id);return {cells:[esc(p.code||'—'),esc(p.name),esc(p.client||'—'),fmt(a.contract),fmt(a.bac),fmt(a.actual),fmt(a.open),fmt(a.expected),'<span class="'+(a.variance<0?'neg':'pos')+'">'+fmt(a.variance)+'</span>',fmt(a.varPct,1)+'%',fmt(a.progress,1)+'%',fmt(a.cpi,2)]};});
+    var T=projs.reduce(function(t,p){var a=projectAgg(p.id);t.contract+=a.contract;t.bac+=a.bac;t.actual+=a.actual;t.open+=a.open;t.expected+=a.expected;return t;},{contract:0,bac:0,actual:0,open:0,expected:0});
+    return {title:'ملخص المشاريع',head:cols.map(function(c){return c.h;}),
+      rows:rows.map(function(r){return r.cells.map(function(c){return String(c).replace(/<[^>]+>/g,'');});}),
+      html:repHead('ملخص المشاريع',sub)+repTitleHTML('ملخص المشاريع',sub)+
+        kpisHTML([{t:'قيمة العقود',v:fmt(T.contract),cls:'t'},{t:'الميزانية المخططة',v:fmt(T.bac),cls:'b'},{t:'التكلفة الفعلية',v:fmt(T.actual),cls:'r'},{t:'الالتزام القائم',v:fmt(T.open),cls:'a'},{t:'التكلفة المتوقعة',v:fmt(T.expected),cls:'p'},{t:'الانحراف المتوقع',v:fmt(T.bac-T.expected),cls:(T.bac-T.expected)<0?'r':'g'}])+
+        tblHTML(cols,rows,['الإجمالي','','',fmt(T.contract),fmt(T.bac),fmt(T.actual),fmt(T.open),fmt(T.expected),fmt(T.bac-T.expected),(T.bac?fmt((T.bac-T.expected)/T.bac*100,1):'0.0')+'%','',''])};
+  }
+  if(type==='variance'){
+    var c2=[{h:'البند'},{h:'الميزانية المخططة',cls:'num'},{h:'التكلفة الفعلية',cls:'num'},{h:'الالتزام القائم',cls:'num'},{h:'التكلفة المتوقعة',cls:'num'},{h:'الفرق',cls:'num'},{h:'النسبة',cls:'num'},{h:'الحالة'}];
+    var rr=[],csv=[],TB={bac:0,actual:0,open:0,expected:0};
+    projs.forEach(function(p){
+      var a=projectAgg(p.id);
+      rr.push({__cls:'sub',cells:['<b>'+(p.code?esc(p.code)+' — ':'')+esc(p.name)+'</b>','','','','','','','']});
+      a.items.forEach(function(it){
+        rr.push({__cls:(it.budget||it.actual||it.open)?'':'z',cells:[esc((it.b.code?it.b.code+' — ':'')+it.b.desc),fmt(it.budget),fmt(it.actual),fmt(it.open),fmt(it.expected),'<span class="'+(it.variance<0?'neg':'pos')+'">'+fmt(it.variance)+'</span>',fmt(it.varPct,1)+'%',it.variance<0?'تجاوز':'داخل الميزانية']});
+      });
+      var un=unallocated(p.id);
+      if(un.actual||un.open)rr.push({cells:['تكاليف غير موزعة','0.00',fmt(un.actual),fmt(un.open),fmt(un.actual+un.open),fmt(-(un.actual+un.open)),'—','تجاوز']});
+      rr.push({__cls:'tot',cells:['إجمالي '+esc(p.name),fmt(a.bac),fmt(a.actual),fmt(a.open),fmt(a.expected),fmt(a.variance),fmt(a.varPct,1)+'%',a.variance<0?'تجاوز':'داخل الميزانية']});
+      TB.bac+=a.bac;TB.actual+=a.actual;TB.open+=a.open;TB.expected+=a.expected;
+    });
+    return {title:'الانحراف لكل بند',head:c2.map(function(c){return c.h;}),rows:rr.map(function(r){return r.cells.map(function(c){return String(c).replace(/<[^>]+>/g,'');});}),
+      html:repHead('الانحراف لكل بند',sub)+repTitleHTML('الانحراف لكل بند',sub)+
+      kpisHTML([{t:'الميزانية',v:fmt(TB.bac),cls:'b'},{t:'الفعلي',v:fmt(TB.actual),cls:'t'},{t:'الالتزام القائم',v:fmt(TB.open),cls:'a'},{t:'المتوقع',v:fmt(TB.expected),cls:'p'},{t:'الانحراف',v:fmt(TB.bac-TB.expected),cls:(TB.bac-TB.expected)<0?'r':'g'}])+
+      tblHTML(c2,rr,['الإجمالي العام',fmt(TB.bac),fmt(TB.actual),fmt(TB.open),fmt(TB.expected),fmt(TB.bac-TB.expected),'',''])};
+  }
+  if(type==='types'){
+    var allC=costsOf(pid).filter(function(c){return (from||to)?inR(c.date):true;});
+    var cols3=[{h:'نوع التكلفة'}].concat(projs.map(function(p){return {h:p.code||p.name,cls:'num'};})).concat([{h:'الإجمالي',cls:'num'},{h:'% من الإجمالي',cls:'num'}]);
+    var grand=sum(allC,function(c){return c.amount;});
+    var rows3=TYPES.map(function(t){
+      var cells=[esc(t)];
+      projs.forEach(function(p){cells.push(fmt(sum(allC.filter(function(c){return c.pid===p.id&&c.type===t;}),function(c){return c.amount;})));});
+      var tt=sum(allC.filter(function(c){return c.type===t;}),function(c){return c.amount;});
+      cells.push(fmt(tt));cells.push(grand?fmt(tt/grand*100,1)+'%':'0.0%');
+      return {cells:cells,__cls:tt?'':'z'};
+    });
+    return {title:'التكاليف حسب النوع',head:cols3.map(function(c){return c.h;}),rows:rows3.map(function(r){return r.cells.map(function(c){return String(c).replace(/<[^>]+>/g,'');});}),
+      html:repHead('التكاليف حسب النوع',sub)+repTitleHTML('التكاليف حسب النوع',sub)+
+      kpisHTML([{t:'إجمالي التكاليف',v:fmt(grand),cls:'r'},{t:'عدد الحركات',v:allC.length,cls:'b'}].concat(TYPES.map(function(t){return {t:t,v:fmt(sum(allC.filter(function(c){return c.type===t;}),function(c){return c.amount;})),cls:''};})))+
+      tblHTML(cols3,rows3,['الإجمالي'].concat(projs.map(function(p){return fmt(sum(allC.filter(function(c){return c.pid===p.id;}),function(c){return c.amount;}));})).concat([fmt(grand),'100.0%']))};
+  }
+  if(type==='centers'){
+    var cs=DB.centers.filter(function(c){return !pid||!c.pid||c.pid===pid;});
+    var allC2=costsOf(pid).filter(function(c){return (from||to)?inR(c.date):true;});
+    var g2=sum(allC2,function(c){return c.amount;});
+    var rows4=cs.map(function(c){
+      var list=allC2.filter(function(x){return x.centerId===c.id;});
+      var tot=sum(list,function(x){return x.amount;});
+      return {cells:[esc((c.code?c.code+' — ':'')+c.name),c.pid?esc(pname(c.pid)):'عام',esc(c.type||''),list.length,fmt(tot),g2?fmt(tot/g2*100,1)+'%':'0.0%'],__cls:tot?'':'z'};
+    });
+    var cols4=[{h:'مركز التكلفة'},{h:'المشروع'},{h:'النوع'},{h:'عدد الحركات',cls:'num'},{h:'إجمالي التكاليف',cls:'num'},{h:'% من الإجمالي',cls:'num'}];
+    return {title:'التكاليف حسب مركز التكلفة',head:cols4.map(function(c){return c.h;}),rows:rows4.map(function(r){return r.cells.map(function(c){return String(c).replace(/<[^>]+>/g,'');});}),
+      html:repHead('التكاليف حسب مركز التكلفة',sub)+repTitleHTML('التكاليف حسب مركز التكلفة',sub)+
+      kpisHTML([{t:'إجمالي التكاليف',v:fmt(g2),cls:'r'},{t:'عدد المراكز',v:cs.length,cls:'b'}])+
+      tblHTML(cols4,rows4,['الإجمالي','','',allC2.length,fmt(g2),'100.0%'])};
+  }
+  if(type==='commits'){
+    var ck=DB.commits.filter(function(k){return (!pid||k.pid===pid)&&openCommitOf(k)>0;}).sort(function(a,b){return (a.due||'').localeCompare(b.due||'');});
+    var cols5=[{h:'التاريخ'},{h:'المشروع'},{h:'الجهة'},{h:'البيان'},{h:'قيمة الالتزام',cls:'num'},{h:'المصروف',cls:'num'},{h:'المتبقي',cls:'num'},{h:'الاستحقاق'},{h:'الحالة'}];
+    var rows5=ck.map(function(k){return {cells:[d2(k.date),esc(pname(k.pid)),esc(k.party||'—'),esc(k.desc),fmt(k.amount),fmt(k.paid),'<b>'+fmt(openCommitOf(k))+'</b>',d2(k.due),esc(k.status||'قائم')]};});
+    var tk=sum(ck,function(k){return k.amount;}),pk=sum(ck,function(k){return k.paid;}),ok=sum(ck,openCommitOf);
+    return {title:'الالتزامات القائمة',head:cols5.map(function(c){return c.h;}),rows:rows5.map(function(r){return r.cells.map(function(c){return String(c).replace(/<[^>]+>/g,'');});}),
+      html:repHead('الالتزامات القائمة (لسه ما اتصرفتش)',sub)+repTitleHTML('الالتزامات القائمة',sub)+
+      kpisHTML([{t:'إجمالي الالتزامات القائمة',v:fmt(tk),cls:'a'},{t:'المصروف منها',v:fmt(pk),cls:'g'},{t:'المتبقي (قائم)',v:fmt(ok),cls:'r'},{t:'عدد الالتزامات',v:ck.length,cls:'b'}])+
+      tblHTML(cols5,rows5,['الإجمالي','','','',fmt(tk),fmt(pk),fmt(ok),'',''])};
+  }
+  if(type==='ev'){
+    var cols6=[{h:'المشروع'},{h:'قيمة العقد',cls:'num'},{h:'BAC',cls:'num'},{h:'AC',cls:'num'},{h:'EV',cls:'num'},{h:'PV',cls:'num'},{h:'الإنجاز',cls:'num'},{h:'المخطط',cls:'num'},{h:'CPI',cls:'num'},{h:'SPI',cls:'num'},{h:'EAC',cls:'num'},{h:'ETC',cls:'num'},{h:'VAC',cls:'num'}];
+    var rows6=projs.map(function(p){var a=projectAgg(p.id);return {cells:[esc(p.name),fmt(a.contract),fmt(a.bac),fmt(a.actual),fmt(a.ev),fmt(a.pv),fmt(a.progress,1)+'%',fmt(a.planned,1)+'%',fmt(a.cpi,2),fmt(a.spi,2),fmt(a.eac),fmt(a.etc),'<span class="'+(a.vac<0?'neg':'pos')+'">'+fmt(a.vac)+'</span>']};});
+    var TT=projs.reduce(function(t,p){var a=projectAgg(p.id);t.bac+=a.bac;t.actual+=a.actual;t.ev+=a.ev;t.pv+=a.pv;t.contract+=a.contract;return t;},{bac:0,actual:0,ev:0,pv:0,contract:0});
+    var cpi=TT.actual>0?TT.ev/TT.actual:0,spi=TT.pv>0?TT.ev/TT.pv:0,eac=cpi>0?TT.bac/cpi:TT.bac;
+    return {title:'القيمة المكتسبة والإنجاز',head:cols6.map(function(c){return c.h;}),rows:rows6.map(function(r){return r.cells.map(function(c){return String(c).replace(/<[^>]+>/g,'');});}),
+      html:repHead('القيمة المكتسبة والإنجاز',sub)+repTitleHTML('القيمة المكتسبة والإنجاز',sub)+
+      kpisHTML([{t:'BAC',v:fmt(TT.bac),cls:'b'},{t:'AC',v:fmt(TT.actual),cls:'r'},{t:'EV',v:fmt(TT.ev),cls:'g'},{t:'PV',v:fmt(TT.pv),cls:'a'},{t:'CPI',v:fmt(cpi,2),cls:cpi>=1?'g':'r'},{t:'SPI',v:fmt(spi,2),cls:spi>=1?'g':'r'},{t:'EAC',v:fmt(eac),cls:'p'},{t:'ETC',v:fmt(eac-TT.actual),cls:'a'},{t:'VAC',v:fmt(TT.bac-eac),cls:(TT.bac-eac)<0?'r':'g'}])+
+      tblHTML(cols6,rows6,['الإجمالي',fmt(TT.contract),fmt(TT.bac),fmt(TT.actual),fmt(TT.ev),fmt(TT.pv),'','',fmt(cpi,2),fmt(spi,2),fmt(eac),fmt(eac-TT.actual),fmt(TT.bac-eac)])};
+  }
+  // detail
+  var rows7=costsOf(pid).filter(function(c){return (from||to)?inR(c.date):true;}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
+  var cols7=[{h:'التاريخ'},{h:'المشروع'},{h:'النوع'},{h:'البيان'},{h:'الجهة'},{h:'مركز التكلفة'},{h:'البند'},{h:'القيمة',cls:'num'}];
+  var r7=rows7.map(function(c){
+    var cc=DB.centers.find(function(x){return x.id===c.centerId;});
+    var bb=DB.boq.find(function(x){return x.id===c.boqId;});
+    return {cells:[d2(c.date),esc(pname(c.pid)),esc(c.type||''),esc(c.desc),esc(c.party||'—'),cc?esc(cc.name):'—',bb?esc(bb.desc):'غير موزع',fmt(c.amount)]};
+  });
+  var tot7=sum(rows7,function(c){return c.amount;});
+  return {title:'تفصيل التكاليف',head:cols7.map(function(c){return c.h;}),rows:r7.map(function(r){return r.cells.map(function(c){return String(c).replace(/<[^>]+>/g,'');});}),
+    html:repHead('تفصيل التكاليف',sub)+repTitleHTML('تفصيل التكاليف',sub)+
+    kpisHTML([{t:'إجمالي التكاليف',v:fmt(tot7),cls:'r'},{t:'عدد الحركات',v:rows7.length,cls:'b'},{t:'أكبر حركة',v:fmt(Math.max.apply(null,[0].concat(rows7.map(function(c){return n(c.amount);})))),cls:'a'}])+
+    tblHTML(cols7,r7,['الإجمالي','','','','','','',fmt(tot7)])};
+}
+function renderReport(){
+  var type=$('#repType')?$('#repType').value:'summary';
+  var r=buildReport(type);
+  LAST_REPORT=r;
+  $('#repOut').innerHTML=r.html;
+}
+function printReport(kind){
+  var html='';
+  if(kind==='current'){html=$('#repOut').innerHTML;}
+  else if(kind==='variance'||kind==='ev'){
+    var keepP=$('#repProj').value,keepF=$('#repFrom').value,keepT=$('#repTo').value;
+    $('#repProj').value=$('#fVarProj').value||$('#fEvProj').value||'';
+    $('#repFrom').value='';$('#repTo').value='';
+    html=buildReport(kind).html;
+    $('#repProj').value=keepP;$('#repFrom').value=keepF;$('#repTo').value=keepT;
+    renderReport();
+  }
+  if(!html){toast('مفيش تقرير للطباعة');return;}
+  $('#printArea').innerHTML=html;
+  document.body.classList.add('printing');
+  setTimeout(function(){window.print();},80);
+}
+window.addEventListener('afterprint',function(){
+  document.body.classList.remove('printing');
+  $('#printArea').innerHTML='';
+});
+function exportReport(){
+  if(!LAST_REPORT||!LAST_REPORT.rows.length){toast('مفيش بيانات للتصدير');return;}
+  var rows=[LAST_REPORT.head].concat(LAST_REPORT.rows).map(function(r){return r.map(function(c){var s=String(c==null?'':c);if(/^-?[\d,]+(\.\d+)?$/.test(s))return s.replace(/,/g,'');return s;});});
+  exportCSV(LAST_REPORT.title+'-'+today(),rows);
+  toast('اتصدّر ملف إكسل');
+}
+
+/* ================= بيانات تجريبية ================= */
+function demoDB(){
+  var d=blankDB();
+  d.projects=[
+    {id:'pA',code:'P-01',name:'برج سكني — العاصمة الإدارية',client:'شركة النيل للاستثمار العقاري',value:23020000,
+     start:'2026-07-01',end:'2027-12-31',plan:null,status:'جاري',loc:'العاصمة الإدارية — الحي السكني الثالث',note:''},
+    {id:'pB',code:'P-02',name:'فيلا سكنية — الشيخ زايد',client:'م. أحمد سمير',value:4500000,
+     start:'2026-09-01',end:'2027-06-30',plan:null,status:'جاري',loc:'الشيخ زايد — الحي الأول',note:''}
+  ];
+  d.centers=[
+    {id:'ctA1',code:'CC-01',name:'أعمال الخرسانة',pid:'pA',type:'مباشر',note:''},
+    {id:'ctA2',code:'CC-02',name:'أعمال التشطيبات',pid:'pA',type:'مباشر',note:''},
+    {id:'ctA3',code:'CC-03',name:'أعمال الكهروميكانيك',pid:'pA',type:'مباشر',note:''},
+    {id:'ctB1',code:'CC-04',name:'أعمال العظم',pid:'pB',type:'مباشر',note:''},
+    {id:'ctG1',code:'CC-05',name:'مصاريف الموقع العامة',pid:null,type:'غير مباشر',note:'تتوزع على المشاريع'}
+  ];
+  d.boq=[
+    {id:'bA1',pid:'pA',code:'1-01',desc:'أعمال الخرسانة المسلحة للأسقف',unit:'م3',qty:2000,price:2200,ucost:1650,done:1200,note:''},
+    {id:'bA2',pid:'pA',code:'1-02',desc:'توريد وتركيب حديد التسليح',unit:'طن',qty:150,price:48000,ucost:41000,done:95,note:''},
+    {id:'bA3',pid:'pA',code:'2-01',desc:'أعمال المباني والبلوك',unit:'م2',qty:6000,price:420,ucost:300,done:3600,note:''},
+    {id:'bA4',pid:'pA',code:'3-01',desc:'أعمال التشطيبات',unit:'م2',qty:6000,price:950,ucost:760,done:1500,note:''},
+    {id:'bA5',pid:'pA',code:'4-01',desc:'أعمال الكهروميكانيك',unit:'مقطوع',qty:1,price:3200000,ucost:2700000,done:0,note:''},
+    {id:'bB1',pid:'pB',code:'1-01',desc:'أعمال الخرسانة والعظم',unit:'م2',qty:600,price:1800,ucost:1350,done:420,note:''},
+    {id:'bB2',pid:'pB',code:'2-01',desc:'أعمال التشطيبات',unit:'م2',qty:600,price:2600,ucost:2050,done:120,note:''},
+    {id:'bB3',pid:'pB',code:'3-01',desc:'أعمال الكهرباء والسباكة',unit:'مقطوع',qty:1,price:900000,ucost:720000,done:0.3,note:''},
+    {id:'bB4',pid:'pB',code:'4-01',desc:'أعمال اللاندسكيب والسور',unit:'مقطوع',qty:1,price:600000,ucost:480000,done:0,note:''}
+  ];
+  d.costs=[
+    {id:'xA1',date:'2026-08-05',pid:'pA',centerId:'ctA1',boqId:'bA2',type:'مواد',desc:'توريد حديد تسليح ٦٠ طن',party:'حديد المصريين',qty:60,unit:'طن',amount:2520000,inv:'INV-1041',note:''},
+    {id:'xA2',date:'2026-08-20',pid:'pA',centerId:'ctA1',boqId:'bA1',type:'مواد',desc:'توريد أسمنت وزلط للخرسانة',party:'أسمنت العريش',qty:0,unit:'',amount:980000,inv:'INV-1102',note:''},
+    {id:'xA3',date:'2026-09-10',pid:'pA',centerId:'ctA1',boqId:'bA1',type:'عمالة',desc:'أجور عمالة الخرسانة — سبتمبر',party:'عمالة يومية',qty:0,unit:'',amount:420000,inv:'',note:''},
+    {id:'xA4',date:'2026-09-25',pid:'pA',centerId:'ctA1',boqId:'bA3',type:'مقاولين باطن',desc:'مقاول المباني — دفعة أولى',party:'مقاولات النور',qty:0,unit:'',amount:650000,inv:'SUB-22',note:''},
+    {id:'xA5',date:'2026-10-05',pid:'pA',centerId:'ctG1',boqId:null,type:'معدات',desc:'إيجار مضخة خرسانة',party:'شركة المعدات الحديثة',qty:0,unit:'',amount:180000,inv:'EQ-08',note:''},
+    {id:'xA6',date:'2026-10-18',pid:'pA',centerId:'ctA1',boqId:'bA2',type:'مواد',desc:'توريد حديد تسليح ٣٥ طن',party:'حديد المصريين',qty:35,unit:'طن',amount:1470000,inv:'INV-1187',note:''},
+    {id:'xA7',date:'2026-11-02',pid:'pA',centerId:'ctA2',boqId:'bA4',type:'عمالة',desc:'أجور عمال التشطيبات',party:'عمالة يومية',qty:0,unit:'',amount:310000,inv:'',note:''},
+    {id:'xA8',date:'2026-11-15',pid:'pA',centerId:'ctG1',boqId:null,type:'مصاريف عامة',desc:'مصاريف إدارية ومصاريف موقع',party:'',qty:0,unit:'',amount:240000,inv:'',note:''},
+    {id:'xA9',date:'2026-12-01',pid:'pA',centerId:'ctA3',boqId:'bA5',type:'مقاولين باطن',desc:'دفعة مقاول الكهروميكانيك',party:'تكنو إليكتريك',qty:0,unit:'',amount:500000,inv:'SUB-31',note:''},
+    {id:'xA10',date:'2026-12-10',pid:'pA',centerId:'ctA1',boqId:'bA1',type:'مواد',desc:'خرسانة جاهزة دفعة ٣',party:'أسمنت العريش',qty:0,unit:'',amount:640000,inv:'INV-1244',note:''},
+    {id:'xB1',date:'2026-09-15',pid:'pB',centerId:'ctB1',boqId:'bB1',type:'مواد',desc:'توريد حديد وأسمنت لأعمال العظم',party:'مورد الزايد',qty:0,unit:'',amount:380000,inv:'B-101',note:''},
+    {id:'xB2',date:'2026-10-10',pid:'pB',centerId:'ctB1',boqId:'bB1',type:'عمالة',desc:'أجور عمالة العظم',party:'',qty:0,unit:'',amount:190000,inv:'',note:''},
+    {id:'xB3',date:'2026-11-20',pid:'pB',centerId:'ctB1',boqId:'bB2',type:'مواد',desc:'توريد سيراميك وأدوات تشطيب',party:'كليوباترا',qty:0,unit:'',amount:260000,inv:'B-118',note:''},
+    {id:'xB4',date:'2026-12-05',pid:'pB',centerId:null,boqId:'bB3',type:'عمالة',desc:'عمالة كهروميكانيك',party:'',qty:0,unit:'',amount:120000,inv:'',note:''}
+  ];
+  d.commits=[
+    {id:'kA1',date:'2026-11-20',pid:'pA',centerId:'ctA1',boqId:'bA2',type:'مواد',desc:'عقد توريد حديد ٥٠ طن — الباقي',party:'حديد المصريين',amount:2100000,paid:0,due:'2027-01-15',status:'قائم',note:''},
+    {id:'kA2',date:'2026-12-05',pid:'pA',centerId:'ctA3',boqId:'bA5',type:'مقاولين باطن',desc:'عقد الكهروميكانيك — باقي المستخلصات',party:'تكنو إليكتريك',amount:1800000,paid:500000,due:'2027-03-01',status:'قائم',note:''},
+    {id:'kA3',date:'2026-10-01',pid:'pA',centerId:'ctA2',boqId:'bA4',type:'مقاولين باطن',desc:'عقد تشطيبات — دفعة مقدمة',party:'مقاولات الأمل',amount:700000,paid:700000,due:'2026-10-01',status:'مقفل',note:''},
+    {id:'kA4',date:'2026-11-28',pid:'pA',centerId:'ctA1',boqId:'bA3',type:'مقاولين باطن',desc:'عقد مقاول المباني — باقي الأعمال',party:'مقاولات النور',amount:1400000,paid:0,due:'2027-02-10',status:'قائم',note:''},
+    {id:'kB1',date:'2026-11-25',pid:'pB',centerId:'ctB1',boqId:'bB2',type:'مقاولين باطن',desc:'عقد تشطيبات — باقي الأعمال',party:'مقاولات الدلتا',amount:900000,paid:200000,due:'2027-02-20',status:'قائم',note:''},
+    {id:'kB2',date:'2026-12-01',pid:'pB',centerId:null,boqId:null,type:'مواد',desc:'عقد توريد أبواب وشبابيك',party:'الأمل للألومنيوم',amount:320000,paid:0,due:'2027-01-30',status:'قائم',note:''}
+  ];
+  return d;
+}
+function loadDemo(confirmFirst){
+  var run=function(){DB=demoDB();save();fillSettings();renderAll();toast('اتحمّلت البيانات التجريبية');};
+  if(confirmFirst&&(DB.projects.length||DB.costs.length||DB.commits.length)){
+    ask('بيانات تجريبية','هيتم استبدال البيانات الحالية ببيانات تجريبية للعرض. لو عندك بيانات حقيقية خد نسخة احتياطية الأول. تكمل؟',run,'تحميل التجريبي');
+  }else run();
+}
+
+/* ================= التشغيل ================= */
+function renderAll(){
+  fillAllSelects();
+  renderProjects();renderCenters();renderBoq();renderCosts();renderCommits();
+  renderVariance();renderEv();renderDash();renderReport();fillSettings();
+}
+function init(){
+  load();
+  resetCost();resetCommit();resetBoq();
+  fillSettings();renderAll();
+  if(!DB.projects.length&&!DB.costs.length){
+    var el=$('#tProjects');
+    if(el)el.innerHTML='<tbody><tr><td><div class="empty">ابدأ بإضافة مشروع من الفورم فوق، أو حمّل بيانات تجريبية من تاب الإعدادات.</div></td></tr></tbody>';
+  }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+</script>
+</body>
+</html>
